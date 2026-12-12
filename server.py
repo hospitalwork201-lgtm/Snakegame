@@ -1,4 +1,3 @@
-
 import os
 import time
 import json
@@ -14,10 +13,9 @@ PORT = int(os.getenv("PORT", 9090))
 DATA_FILE = "rainbow_db.json"
 BACKUP_FILE = "rainbow_db.json.bak"
 
-# Termux မှာ Run ရင် BOT_TOKEN ထည့်နိုင်သလို မထည့်ဘဲ Local Web/Admin စမ်းလို့ရပါတယ်
 BOT_TOKEN = os.getenv("BOT_TOKEN", "")
 ADMIN_CHAT_ID = os.getenv("ADMIN_CHAT_ID", "")
-WEBAPP_URL = os.getenv("WEBAPP_URL", f"http://127.0.0.1:{PORT}/index.html")
+WEBAPP_URL = os.getenv("WEBAPP_URL", "https://snakegame-a351.onrender.com/index.html")
 
 DB_LOCK = threading.Lock()
 SNAKE_ROOMS = {"Easy": None, "Normal": None, "Hard": None}
@@ -39,14 +37,17 @@ DEFAULT_DB = {
         "min_deposit_amt": 500,
         "min_withdraw_amt": 500,
         "daily_withdraw_limit": 5,
+        "first_dep_bonus_pct": 10,
         "agent_comm_pct": 0.6,
         "snake_max_players": 20,
         "snake_bot_count": 5,
         "snake_kill_limit": 15,
         "snake_duration_sec": 300,
         "checkin_rewards": [100, 200, 300, 500, 800, 1200, 2500],
-        "checkin_min_deposit": 500,
         "wheel_prizes": [0, 100, 200, 500, 1000, 2000],
+        "popup_enabled": True,
+        "popup_title": "🌈 Rainbow VIP Arena",
+        "popup_body": "🐍 Worms Zone 5D Arena (Easy 100 / Normal 500 / Hard 1000) နှင့် 🎯 Go Go Game များကို အခုပဲ ကစားလိုက်ပါ!",
         "maintenance_mode": False,
         "enable_snake": True,
         "enable_gogo": True,
@@ -79,9 +80,9 @@ DEFAULT_DB = {
         {
             "id": 1,
             "target_uid": "ALL",
-            "title": "🐍 Snake Arena & 🎯 Go Go Game Live!",
-            "text": "အနည်းဆုံး 500 ကျပ်မှ စတင်ငွေသွင်းပြီး Snake Arena (Easy 100 / Normal 500 / Hard 1000) နှင့် Go Go ဂိမ်းများ ကစားနိုင်ပါပြီ။ ည 11 နာရီတိုင်း Auto Cashout ထုတ်ပေးပါသည်။",
-            "time": "2026-12-12 12:00:00"
+            "title": "🐍 Worms Zone 5D & 🎯 Go Go Game Live!",
+            "text": "အနည်းဆုံး 500 ကျပ်မှ စတင်ငွေသွင်းပြီး Snake Arena နှင့် Go Go ဂိမ်းများ ကစားနိုင်ပါပြီ။ ည 11 နာရီတိုင်း Auto Cashout ထုတ်ပေးပါသည်။",
+            "time": "2026-12-13 00:00:00"
         }
     ],
     "users": [
@@ -102,14 +103,16 @@ DEFAULT_DB = {
             "vip": 0,
             "exp": 0.0,
             "totalDeposit": 0.0,
+            "requiredTurnover": 0.0,
             "checkinStreak": 0,
             "lastCheckin": "",
             "lastWheelSpin": "",
             "boundPayment": {"kpay_phone": "", "kpay_name": "", "wave_phone": "", "wave_name": "", "locked": False},
             "bonusHistory": [],
             "banned": False,
+            "outcomeControl": "normal",
             "lastIp": "127.0.0.1",
-            "createdAt": "2026-12-12 00:00:00"
+            "createdAt": "2026-12-13 00:00:00"
         }
     ],
     "finance": [],
@@ -198,9 +201,10 @@ def get_or_create_tg_user(tg_id: str, tg_username: str, tg_name: str, inv_code: 
         "phone": f"TG_{tg_id}", "nickname": tg_name or f"Player {uid}", "avatar": "🐍", "language": "my",
         "password": str(random.randint(100000, 999999)), "invitedBy": inv_code or "000001",
         "balance": 0.0, "commissionBalance": 0.0, "totalBonusEarned": 0.0,
-        "vip": 0, "exp": 0.0, "totalDeposit": 0.0, "checkinStreak": 0, "lastCheckin": "", "lastWheelSpin": "",
+        "vip": 0, "exp": 0.0, "totalDeposit": 0.0, "requiredTurnover": 0.0,
+        "checkinStreak": 0, "lastCheckin": "", "lastWheelSpin": "",
         "boundPayment": {"kpay_phone": "", "kpay_name": "", "wave_phone": "", "wave_name": "", "locked": False},
-        "bonusHistory": [], "banned": False, "lastIp": "Telegram", "createdAt": now_str()
+        "bonusHistory": [], "banned": False, "outcomeControl": "normal", "lastIp": "Telegram", "createdAt": now_str()
     }
     DB["users"].append(new_u)
     save_db(DB)
@@ -238,7 +242,7 @@ def build_player_report(uid: str, date_filter: str = "", month_filter: str = "")
         "finance": fin_list[:50], "bets": bet_list[:50], "snake": snk_list[:50]
     }
 
-# ================= TELEGRAM BOT KEYBOARDS & HANDLERS =================
+# ================= TELEGRAM BOT KEYBOARDS & MENU BUTTON ("Play") =================
 def send_tg_message(chat_id, text, reply_markup=None):
     if not BOT_TOKEN or not chat_id:
         return
@@ -247,6 +251,25 @@ def send_tg_message(chat_id, text, reply_markup=None):
         if reply_markup:
             payload["reply_markup"] = reply_markup
         requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage", json=payload, timeout=8)
+    except Exception:
+        pass
+
+def configure_bot_menu_button():
+    if not BOT_TOKEN or not WEBAPP_URL.startswith("https://"):
+        return
+    try:
+        # Sets the blue bottom-left Telegram Menu Button text to "Play"
+        requests.post(
+            f"https://api.telegram.org/bot{BOT_TOKEN}/setChatMenuButton",
+            json={
+                "menu_button": {
+                    "type": "web_app",
+                    "text": "Play",
+                    "web_app": {"url": WEBAPP_URL}
+                }
+            },
+            timeout=8
+        )
     except Exception:
         pass
 
@@ -269,26 +292,22 @@ def get_account_reply_kb():
         "resize_keyboard": True
     }
 
-def send_play_link_msg(chat_id: str, u: dict):
+def get_play_inline_kb(uid: str):
     sep = "&" if "?" in WEBAPP_URL else "?"
-    url = f"{WEBAPP_URL}{sep}uid={u['uid']}"
-    msg = (
-        f"🎮 <b>Play Snake Game & Go Go (Big/Small)</b>\n"
-        f"━━━━━━━━━━━━━━━━━━\n"
-        f"🆔 <b>Game ID:</b> <code>{u['uid']}</code>\n"
-        f"🔑 <b>Web Login PW:</b> <code>{u['password']}</code>\n"
-        f"💰 <b>Balance:</b> <b>K{u['balance']:,.2f}</b>\n\n"
-        f"🌐 <b>Website Link:</b>\n<code>{url}</code>"
-    )
+    url = f"{WEBAPP_URL}{sep}uid={uid}"
     if url.startswith("https://"):
-        kb = {"inline_keyboard": [[{"text": "🐍 Play Snake Arena & 🎯 Go Go", "web_app": {"url": url}}]]}
-        send_tg_message(chat_id, msg, kb)
-    else:
-        send_tg_message(chat_id, msg, get_main_reply_kb())
+        return {
+            "inline_keyboard": [
+                [{"text": "🌈 Play", "web_app": {"url": url}}],
+                [{"text": "📢 Signal Channel", "url": DB["config"].get("tg_channel_url", "https://t.me/RainbowLotteryChannel")}]
+            ]
+        }
+    return None
 
 def telegram_bot_polling():
     if not BOT_TOKEN:
         return
+    configure_bot_menu_button()
     offset = 0
     last_cashout_date = ""
 
@@ -342,17 +361,18 @@ def telegram_bot_polling():
                 if text.startswith("/start"):
                     TG_USER_STATES.pop(tg_id, None)
                     welcome = (
-                        f"🌈 <b>RAINBOW GAMING ARENA မှ ကြိုဆိုပါသည်</b>\n"
-                        f"━━━━━━━━━━━━━━━━━━\n"
-                        f"👤 <b>Telegram Profile:</b> {u['tg_name']}\n"
+                        f"🌈 <b>မင်္ဂလာပါ {u['tg_name']}!</b>\n\n"
+                        f"👤 <b>Profile:</b> {u['tg_name']}\n"
                         f"🔗 <b>Username:</b> {u['tg_username']}\n"
                         f"🆔 <b>Telegram ID:</b> <code>{tg_id}</code>\n"
                         f"🎮 <b>Game ID:</b> <code>{u['uid']}</code>\n"
-                        f"💰 <b>Balance:</b> <b>K{u['balance']:,.2f}</b>\n"
-                        f"━━━━━━━━━━━━━━━━━━"
+                        f"💰 <b>Balance:</b> <b>K{u['balance']:,.2f}</b>\n\n"
+                        f"👇 အောက်ပါ <b>Play</b> ခလုတ်ကို နှိပ်ပြီး ဂိမ်းထဲ တိုက်ရိုက်ဝင်ရောက်နိုင်ပါသည်။"
                     )
                     send_tg_message(chat_id, welcome, get_main_reply_kb())
-                    send_play_link_msg(chat_id, u)
+                    ikb = get_play_inline_kb(u["uid"])
+                    if ikb:
+                        send_tg_message(chat_id, "🎮 <b>Worms Zone 5D & Go Go Game:</b>", ikb)
                     continue
 
                 if text == "👤 Account":
@@ -372,7 +392,8 @@ def telegram_bot_polling():
                     send_tg_message(chat_id, acc_msg, get_account_reply_kb())
 
                 elif text == "🎮 Play":
-                    send_play_link_msg(chat_id, u)
+                    ikb = get_play_inline_kb(u["uid"])
+                    send_tg_message(chat_id, f"🎮 <b>Game ID:</b> <code>{u['uid']}</code> | <b>Balance:</b> K{u['balance']:,.2f}\n👇 အောက်ပါ <b>Play</b> ခလုတ်ကို နှိပ်ပါ:", ikb or get_main_reply_kb())
 
                 elif text == "📜 ဂိမ်းစည်းမျဉ်း":
                     send_tg_message(chat_id, f"📜 <b>ဂိမ်းစည်းမျဉ်းများ</b>\n\n{rules_txt}", get_main_reply_kb())
@@ -423,7 +444,7 @@ def telegram_bot_polling():
                         f"ငွေလွှဲရမည့် Admin အကောင့် (ကျပန်းအလှည့်ကျ):\n"
                         f"📞 <code>{chosen['number']}</code> ({chosen['name']})\n\n"
                         f"ငွေလွှဲပြီးပါက <b>ပြေစာဓာတ်ပုံ (သို့) စာသား</b> ကို အောက်ပါပုံစံအတိုင်း ပို့ပေးပါ:\n"
-                        f"<code>5000 123456</code>\n(ငွေပမာဏ + Transaction ID ၆ လုံး)",
+                        f"<code>5000 123456</code>",
                         get_account_reply_kb()
                     )
 
@@ -443,17 +464,13 @@ def telegram_bot_polling():
                     if st == "bind_pay":
                         parts = raw_in.split()
                         if len(parts) >= 3 and parts[0].upper() in ("KBZPAY", "WAVEPAY"):
-                            m = parts[0].upper()
-                            ph = parts[1]
-                            nm = " ".join(parts[2:])
+                            m, ph, nm = parts[0].upper(), parts[1], " ".join(parts[2:])
                             with DB_LOCK:
                                 u_obj = next((x for x in DB["users"] if str(x.get("tg_id")) == tg_id), None)
                                 if u_obj:
                                     bp = u_obj.setdefault("boundPayment", {})
-                                    if m == "KBZPAY":
-                                        bp["kpay_phone"], bp["kpay_name"] = ph, nm
-                                    else:
-                                        bp["wave_phone"], bp["wave_name"] = ph, nm
+                                    if m == "KBZPAY": bp["kpay_phone"], bp["kpay_name"] = ph, nm
+                                    else: bp["wave_phone"], bp["wave_name"] = ph, nm
                                     bp["locked"] = True
                                     save_db(DB)
                             TG_USER_STATES.pop(tg_id, None)
@@ -466,8 +483,7 @@ def telegram_bot_polling():
                         if len(parts) >= 2 and parts[0].isdigit():
                             amt = float(parts[0])
                             tx_digits = parts[1]
-                            method = st_obj["method"]
-                            rec_info = st_obj["receiver"]
+                            method, rec_info = st_obj["method"], st_obj["receiver"]
                             with DB_LOCK:
                                 u_obj = next((x for x in DB["users"] if str(x.get("tg_id")) == tg_id), None)
                                 bp = u_obj.get("boundPayment") or {}
@@ -513,7 +529,7 @@ def telegram_bot_polling():
         except Exception:
             time.sleep(4)
 
-# ================= 1-MIN GO GO DRAW WORKER =================
+# ================= 1-MIN GO GO SMART AUTO ENGINE =================
 def calc_gogo_payout(pick: str, amount: float, win_num: int) -> float:
     is_big = win_num >= 5
     is_green = win_num in (1, 3, 5, 7, 9)
@@ -532,9 +548,21 @@ def choose_smart_gogo(period: str) -> int:
     pb = [b for b in DB["bets"] if b.get("game") == "gogo" and str(b.get("period")) == str(period) and b.get("status") == "Pending"]
     if not pb:
         return random.randint(0, 9)
+    # Check individual player outcome control first
+    for b in pb:
+        u = next((x for x in DB["users"] if str(x["uid"]) == str(b["uid"])), None)
+        if u and u.get("outcomeControl") == "force_win":
+            w = [n for n in range(10) if calc_gogo_payout(b["pick"], float(b["amount"]), n) > 0]
+            if w: return random.choice(w)
+        elif u and u.get("outcomeControl") == "force_lose":
+            l = [n for n in range(10) if calc_gogo_payout(b["pick"], float(b["amount"]), n) == 0]
+            if l: return random.choice(l)
+
+    # Smart Auto: Picks the number with the MINIMUM total payout (lowest bet side wins)
     payouts = {n: sum(calc_gogo_payout(b["pick"], float(b["amount"]), n) for b in pb) for n in range(10)}
-    m = min(payouts.values())
-    return random.choice([n for n, out in payouts.items() if out == m])
+    min_payout = min(payouts.values())
+    lowest_nums = [n for n, out in payouts.items() if out == min_payout]
+    return random.choice(lowest_nums)
 
 def settle_gogo_period(period: str):
     key = f"gogo:{period}"
@@ -713,13 +741,13 @@ class RainbowHandler(SimpleHTTPRequestHandler):
                     "totalBonusEarned": 0.0, "vip": 0, "exp": 0.0, "totalDeposit": 0.0,
                     "checkinStreak": 0, "lastCheckin": "", "lastWheelSpin": "",
                     "boundPayment": {"kpay_phone": "", "kpay_name": "", "wave_phone": "", "wave_name": "", "locked": False},
-                    "bonusHistory": [], "banned": False, "createdAt": now_str()
+                    "bonusHistory": [], "banned": False, "outcomeControl": "normal", "createdAt": now_str()
                 }
                 DB["users"].append(new_u)
                 save_db(DB)
                 return self.send_json({"ok": True, "user": new_u})
 
-        # --- MULTIPLAYER SNAKE ARENA MATCHMAKING & SYNC ---
+        # --- SNAKE ARENA MATCHMAKING & SAFE SPAWN ---
         if path == "/api/snake/start":
             uid = str(body.get("uid", ""))
             mode = body.get("mode", "Easy")
@@ -744,22 +772,20 @@ class RainbowHandler(SimpleHTTPRequestHandler):
                 kill_lim = int(DB["config"].get("snake_kill_limit", 15))
                 dur_sec = int(DB["config"].get("snake_duration_sec", 300))
 
-                # Group players joining within the 3s-10s matchmaking window into the same room
                 if not room or now_ts > room["closes_at"] or len(room["players"]) >= (max_p - bot_cnt):
                     wait_sec = random.randint(3, 10)
-                    room = {
-                        "room_id": f"RM_{mode}_{int(now_ts)}",
-                        "mode": mode,
-                        "closes_at": now_ts + wait_sec,
-                        "players": {}
-                    }
+                    room = {"room_id": f"RM_{mode}_{int(now_ts)}", "mode": mode, "closes_at": now_ts + wait_sec, "players": {}}
                     SNAKE_ROOMS[mode] = room
+
+                # Safe random spawn point away from center
+                ang = random.uniform(0, 6.28)
+                dist = random.uniform(250, 950)
+                sx, sy = round(dist * random.choice([-1, 1]) * 0.7, 1), round(dist * random.choice([-1, 1]) * 0.7, 1)
 
                 match_id = f"SNK{int(now_ts*1000)}_{uid}"
                 room["players"][uid] = {
                     "uid": uid, "name": u.get("nickname", f"Player {uid}"),
-                    "x": random.randint(-400, 400), "y": random.randint(-400, 400),
-                    "angle": 0, "score": 450, "alive": True, "updated": now_ts
+                    "x": sx, "y": sy, "angle": 0, "score": 15, "alive": True, "updated": now_ts
                 }
                 SNAKE_SESSIONS[match_id] = {
                     "match_id": match_id, "room_id": room["room_id"], "uid": uid, "mode": mode,
@@ -770,6 +796,7 @@ class RainbowHandler(SimpleHTTPRequestHandler):
                 return self.send_json({
                     "ok": True, "match_id": match_id, "room_id": room["room_id"], "mode": mode,
                     "fee": fee, "kill_reward": cfg["kill_reward"],
+                    "spawn_x": sx, "spawn_y": sy,
                     "wait_sec": max(3, int(room["closes_at"] - now_ts)),
                     "max_players": max_p, "bot_count": bot_cnt, "kill_limit": kill_lim,
                     "duration_sec": dur_sec, "balance": u["balance"],
@@ -789,13 +816,13 @@ class RainbowHandler(SimpleHTTPRequestHandler):
                         "x": float(body.get("x", 0)),
                         "y": float(body.get("y", 0)),
                         "angle": float(body.get("angle", 0)),
-                        "score": int(body.get("score", 450)),
+                        "score": int(body.get("score", 15)),
                         "alive": bool(body.get("alive", True)),
                         "updated": now_ts
                     })
                 peers = [
                     p for p_uid, p in room["players"].items()
-                    if p_uid != uid and p.get("alive") and (now_ts - p.get("updated", 0) < 8)
+                    if p_uid != uid and p.get("alive") and (now_ts - p.get("updated", 0) < 6)
                 ]
                 return self.send_json({"ok": True, "peers": peers})
 
@@ -812,14 +839,10 @@ class RainbowHandler(SimpleHTTPRequestHandler):
                 if kills < kill_limit:
                     sess["earned"] = round(sess["earned"] + sess["kill_reward"], 2)
                 else:
-                    # At >= 15 kills, player becomes ineligible to win and Admin Hunter Bots speed up
                     sess["earned"] = 0.0
                 return self.send_json({
-                    "ok": True,
-                    "kills": kills,
-                    "hunter_mode": kills >= kill_limit,
-                    "kill_reward": sess["kill_reward"],
-                    "earned": sess["earned"]
+                    "ok": True, "kills": kills, "hunter_mode": kills >= kill_limit,
+                    "kill_reward": sess["kill_reward"], "earned": sess["earned"]
                 })
 
         if path == "/api/snake/finish":
@@ -1112,8 +1135,12 @@ class RainbowHandler(SimpleHTTPRequestHandler):
             with DB_LOCK:
                 u = next((x for x in DB["users"] if str(x["uid"]) == uid), None)
                 if u:
-                    if act == "ban": u["banned"] = not u.get("banned", False)
+                    if act == "balance":
+                        amt = float(body.get("amount", 0))
+                        u["balance"] = round(float(u["balance"]) + amt, 2) if body.get("op") == "add" else max(0.0, round(float(u["balance"]) - amt, 2))
+                    elif act == "ban": u["banned"] = not u.get("banned", False)
                     elif act == "reset_pw": u["password"] = str(body.get("newPassword", "123456"))
+                    elif act == "outcome": u["outcomeControl"] = str(body.get("outcomeControl", "normal"))
                     add_audit(actor, f"ID {uid}: {act}")
                     save_db(DB)
             return self.send_json({"ok": True})
@@ -1124,12 +1151,16 @@ class RainbowHandler(SimpleHTTPRequestHandler):
                 save_db(DB)
             return self.send_json({"ok": True})
 
+        if path == "/api/admin/broadcast_delete":
+            with DB_LOCK:
+                DB["broadcasts"] = [b for b in DB["broadcasts"] if b["id"] != body.get("id")]
+                save_db(DB)
+            return self.send_json({"ok": True})
+
         self.send_json({"error": "Not found"}, 404)
 
 if __name__ == "__main__":
     threading.Thread(target=gogo_worker, daemon=True).start()
     threading.Thread(target=telegram_bot_polling, daemon=True).start()
-    print(f"\n🌈 Rainbow Arena Server Started!")
-    print(f"🎮 Player App : http://127.0.0.1:{PORT}/index.html")
-    print(f"🛡️ Admin Panel: http://127.0.0.1:{PORT}/admin.html\n")
+    print(f"\n🌈 Rainbow Worms Zone & Go Go Server Started on Port {PORT}!")
     ThreadingHTTPServer(("0.0.0.0", PORT), RainbowHandler).serve_forever()
