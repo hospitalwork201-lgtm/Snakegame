@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Worms Zone 5D Arena & Go Go</title>
+  <title>Worms Zone 5D Landscape & Go Go</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
@@ -17,7 +17,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Roboto, system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { background: #090310; color: var(--text-main); display: flex; justify-content: center; min-height: 100vh; }
     .app-shell {
-      width: 100%; max-width: 480px; min-height: 100vh; position: relative; padding-bottom: 84px; overflow-x: hidden;
+      width: 100%; max-width: 540px; min-height: 100vh; position: relative; padding-bottom: 84px; overflow-x: hidden;
       background-color: #240b3b;
       background-image: radial-gradient(#170626 11px, transparent 12px), radial-gradient(#170626 11px, transparent 12px);
       background-size: 64px 64px; background-position: 0 0, 32px 32px;
@@ -37,7 +37,7 @@
     .wz-coin-pill { background: rgba(15, 6, 28, 0.85); border: 2px solid #fbbf24; border-radius: 24px; padding: 5px 12px; display: flex; align-items: center; gap: 6px; font-weight: 900; font-size: 13px; color: #fde047; cursor: pointer; }
     .wz-plus-btn { background: #22c55e; color: #fff; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 14px; }
 
-    /* WORMS ZONE 5D LOBBY */
+    /* LOBBY STAGE */
     .wz-lobby-stage { text-align: center; padding: 6px 16px 14px; position: relative; }
     .wz-logo-title {
       font-size: 40px; font-weight: 900; line-height: 0.95; letter-spacing: 1px;
@@ -69,7 +69,7 @@
 
     /* MODE SELECTION CARDS */
     .mode-select-overlay { position: fixed; inset: 0; background: rgba(9, 3, 18, 0.88); backdrop-filter: blur(6px); z-index: 250; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 14px; }
-    .mode-cards-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; max-width: 450px; }
+    .mode-cards-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; max-width: 460px; }
     .wz-mode-card { background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%); color: #0f172a; border: 3px solid #60a5fa; border-radius: 18px; padding: 14px 6px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.65); display: flex; flex-direction: column; justify-content: space-between; }
     .wz-mode-card.time-card { border-color: #a855f7; background: linear-gradient(180deg, #faf5ff 0%, #e9d5ff 100%); }
     .wz-mode-card.hard-card { border-color: #f59e0b; background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%); }
@@ -83,28 +83,53 @@
     .sync-cubes div:nth-child(2) { opacity: 0.4; }
     @keyframes spinSlow { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
-    /* FULLSCREEN WORMS ZONE 5D ARENA */
-    .snake-arena-screen { position: fixed; inset: 0; z-index: 300; background: #1d0830; overflow: hidden; user-select: none; }
+    /* =====================================================================
+       FULLSCREEN LANDSCAPE WORMS ZONE 5D ARENA
+       Automatically rotates 90deg into Horizontal Landscape on Portrait Phones!
+       ===================================================================== */
+    .snake-arena-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: #1d0830;
+      overflow: hidden;
+      user-select: none;
+    }
+    @media screen and (orientation: portrait) {
+      .snake-arena-screen.force-landscape {
+        width: 100vh !important;
+        height: 100vw !important;
+        top: 50% !important;
+        left: 50% !important;
+        right: auto !important;
+        bottom: auto !important;
+        transform: translate(-50%, -50%) rotate(90deg) !important;
+        transform-origin: center center !important;
+      }
+    }
     #snakeCanvas { width: 100%; height: 100%; display: block; touch-action: none; }
 
-    .hud-leaderboard { position: absolute; top: 8px; left: 8px; background: rgba(12, 5, 22, 0.58); border-radius: 10px; padding: 6px 10px; font-size: 10.5px; color: #fff; pointer-events: none; min-width: 168px; border: 1px solid rgba(255,255,255,0.1); }
+    .hud-leaderboard { position: absolute; top: 8px; left: 10px; background: rgba(12, 5, 22, 0.58); border-radius: 10px; padding: 6px 10px; font-size: 10.5px; color: #fff; pointer-events: none; min-width: 175px; border: 1px solid rgba(255,255,255,0.12); }
     .hud-lb-row { display: flex; justify-content: space-between; gap: 8px; padding: 1px 0; }
     .hud-lb-row.me { color: #fbbf24; font-weight: 900; }
 
     .hud-top-center { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; }
     .hud-pill { background: rgba(12, 5, 22, 0.8); border: 1.5px solid #fbbf24; border-radius: 20px; padding: 4px 12px; font-size: 12px; font-weight: 800; color: #fff; }
-    .shield-banner { background: rgba(16, 185, 129, 0.92); border: 1.5px solid #fde047; color: #fff; font-size: 11px; font-weight: 900; padding: 4px 12px; border-radius: 14px; }
-    .kill-banner { background: rgba(220, 38, 38, 0.92); border: 1.5px solid #fde047; color: #fff; font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 14px; }
+    .shield-banner { background: rgba(16, 185, 129, 0.92); border: 1.5px solid #fde047; color: #fff; font-size: 11px; font-weight: 900; padding: 3px 12px; border-radius: 14px; }
+    .kill-banner { background: rgba(220, 38, 38, 0.92); border: 1.5px solid #fde047; color: #fff; font-size: 11px; font-weight: 800; padding: 3px 12px; border-radius: 14px; }
 
-    .hud-top-right { position: absolute; top: 8px; right: 8px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
-    .hud-coin-box { background: rgba(12, 5, 22, 0.8); border: 1.5px solid #fbbf24; border-radius: 20px; padding: 4px 12px; font-weight: 900; font-size: 13px; color: #fde047; }
-    #minimapCanvas { width: 88px; height: 88px; background: rgba(10, 4, 18, 0.78); border: 1.5px solid rgba(255,255,255,0.28); border-radius: 8px; }
+    .hud-top-right { position: absolute; top: 8px; right: 12px; display: flex; align-items: flex-start; gap: 10px; }
+    .hud-coin-col { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+    .hud-coin-box { background: rgba(12, 5, 22, 0.82); border: 1.5px solid #fbbf24; border-radius: 20px; padding: 5px 14px; font-weight: 900; font-size: 13px; color: #fde047; }
+    #minimapCanvas { width: 86px; height: 86px; background: rgba(10, 4, 18, 0.78); border: 1.5px solid rgba(255,255,255,0.28); border-radius: 8px; }
 
-    .touch-joystick-base { position: absolute; right: 24px; bottom: 76px; width: 108px; height: 108px; border-radius: 50%; border: 2.5px solid rgba(245, 158, 11, 0.75); background: rgba(245, 158, 11, 0.08); z-index: 315; touch-action: none; }
-    .touch-joystick-knob { position: absolute; top: 50%; left: 50%; width: 32px; height: 32px; margin: -16px 0 0 -16px; border-radius: 50%; background: radial-gradient(circle, #ffffff, #cbd5e1); box-shadow: 0 0 10px rgba(255,255,255,0.9); pointer-events: none; }
+    /* LEFT-HAND JOYSTICK & RIGHT-HAND BOOST + POWERUPS IN LANDSCAPE */
+    .touch-joystick-base { position: absolute; left: 26px; bottom: 22px; width: 112px; height: 112px; border-radius: 50%; border: 2.5px solid rgba(245, 158, 11, 0.75); background: rgba(245, 158, 11, 0.08); z-index: 315; touch-action: none; }
+    .touch-joystick-knob { position: absolute; top: 50%; left: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; background: radial-gradient(circle, #ffffff, #cbd5e1); box-shadow: 0 0 10px rgba(255,255,255,0.9); pointer-events: none; }
 
-    .hud-powerups { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); display: flex; gap: 14px; z-index: 310; }
-    .pu-btn { width: 50px; height: 50px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #fbbf24, #b45309); border: 2.5px solid #fff; color: #111; font-size: 22px; display: flex; align-items: center; justify-content: center; position: relative; cursor: pointer; box-shadow: 0 6px 14px rgba(0,0,0,0.65); }
+    .hud-powerups { position: absolute; right: 26px; bottom: 24px; display: flex; gap: 14px; align-items: center; z-index: 310; }
+    .pu-btn { width: 52px; height: 52px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #fbbf24, #b45309); border: 2.5px solid #fff; color: #111; font-size: 22px; display: flex; align-items: center; justify-content: center; position: relative; cursor: pointer; box-shadow: 0 6px 14px rgba(0,0,0,0.65); }
+    .pu-btn.boost-big { width: 64px; height: 64px; font-size: 26px; background: radial-gradient(circle at 30% 30%, #4ade80, #15803d); color: #fff; }
     .pu-badge { position: absolute; bottom: -3px; right: -3px; background: #fff; color: #111; font-size: 10px; font-weight: 900; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 1.5px solid #111; }
 
     /* SUMMARY OVERLAY */
@@ -153,12 +178,12 @@
     .c-num { width: 18px; height: 18px; border-radius: 50%; border: 1px solid #4c247a; display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--text-muted); }
     .c-num.hit { background: #ef4444; color: #fff; font-weight: 800; }
 
-    .bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 480px; background: #140624; border-top: 2px solid #4c247a; display: grid; grid-template-columns: repeat(3, 1fr); padding: 8px 0 10px; z-index: 50; }
+    .bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 540px; background: #140624; border-top: 2px solid #4c247a; display: grid; grid-template-columns: repeat(3, 1fr); padding: 8px 0 10px; z-index: 50; }
     .nav-item { display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-muted); font-size: 11px; gap: 4px; cursor: pointer; }
     .nav-item.active { color: var(--gold); font-weight: 800; }
 
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.82); display: flex; align-items: flex-end; justify-content: center; z-index: 260; }
-    .modal-sheet { width: 100%; max-width: 480px; background: #1e0b36; border-top: 2px solid var(--gold); border-radius: 20px 20px 0 0; padding: 18px; max-height: 88vh; overflow-y: auto; }
+    .modal-sheet { width: 100%; max-width: 540px; background: #1e0b36; border-top: 2px solid var(--gold); border-radius: 20px 20px 0 0; padding: 18px; max-height: 88vh; overflow-y: auto; }
     .chip-grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 10px 0; }
     .chip-opt { background: #12061f; border: 1px solid var(--border); padding: 9px 4px; border-radius: 8px; text-align: center; font-size: 12px; font-weight: 800; cursor: pointer; }
     .chip-opt.active { background: var(--gold); color: #111; }
@@ -364,7 +389,7 @@
 
 <!-- 3-CARD MODE SELECTION MODAL -->
 <div id="modeSelectModal" class="mode-select-overlay hidden" onclick="if(event.target.id==='modeSelectModal')this.classList.add('hidden')">
-  <div class="font-bold text-lg text-gold" style="margin-bottom:14px;">Select Arena Mode</div>
+  <div class="font-bold text-lg text-gold" style="margin-bottom:14px;">Select Arena Mode (Landscape)</div>
   <div class="mode-cards-3">
     <div class="wz-mode-card">
       <div>
@@ -402,16 +427,16 @@
 <!-- BLACK SYNCHRONIZING SCREEN -->
 <div id="syncScreen" class="sync-black-screen hidden">
   <div class="sync-cubes"><div></div><div></div><div></div><div></div></div>
-  <div class="font-bold text-base">Synchronizing...</div>
+  <div class="font-bold text-base">Synchronizing Landscape Arena...</div>
   <div class="text-xs text-muted" style="margin-top:6px;" id="syncWaitSub">Finding players (3s - 10s)...</div>
 </div>
 
-<!-- FULLSCREEN WORMS ZONE 5D ARENA -->
-<div id="snakeArenaScreen" class="snake-arena-screen hidden">
+<!-- FULLSCREEN LANDSCAPE WORMS ZONE 5D ARENA -->
+<div id="snakeArenaScreen" class="snake-arena-screen force-landscape hidden">
   <canvas id="snakeCanvas"></canvas>
 
   <div class="hud-leaderboard">
-    <div class="font-bold" style="color:#e2e8f0; margin-bottom:3px;">Top players (in the arena: <span id="hudArenaCnt">20</span>)</div>
+    <div class="font-bold" style="color:#e2e8f0; margin-bottom:3px;">Top players (in arena: <span id="hudArenaCnt">20</span>)</div>
     <div id="hudLeaderboardRows"></div>
   </div>
 
@@ -425,19 +450,23 @@
   </div>
 
   <div class="hud-top-right">
-    <div class="hud-coin-box">🪙 <span id="hudEarnedCoins">0</span></div>
+    <div class="hud-coin-col">
+      <div class="hud-coin-box">🪙 <span id="hudEarnedCoins">0</span> ကျပ်</div>
+      <button class="btn btn-red" style="padding:5px 12px; font-size:11px; border-radius:14px;" onclick="exitSnakeMatchEarly()">Cashout & Exit</button>
+    </div>
     <canvas id="minimapCanvas" width="120" height="120"></canvas>
-    <button class="btn btn-red" style="padding:4px 10px; font-size:11px; border-radius:12px;" onclick="exitSnakeMatchEarly()">Cashout & Exit</button>
   </div>
 
+  <!-- LEFT-HAND LANDSCAPE JOYSTICK -->
   <div id="joystickBase" class="touch-joystick-base">
     <div id="joystickKnob" class="touch-joystick-knob"></div>
   </div>
 
+  <!-- RIGHT-HAND LANDSCAPE POWERUPS & SPEED BOOST -->
   <div class="hud-powerups">
     <div class="pu-btn" onclick="activatePowerup('magnet')">🧲<span class="pu-badge" id="puMagnetCnt">1</span></div>
-    <div class="pu-btn" onmousedown="setBoost(true)" onmouseup="setBoost(false)" ontouchstart="setBoost(true)" ontouchend="setBoost(false)">⏫<span class="pu-badge">∞</span></div>
     <div class="pu-btn" onclick="activatePowerup('zoom')">🔍<span class="pu-badge" id="puZoomCnt">1</span></div>
+    <div class="pu-btn boost-big" onmousedown="setBoost(true)" onmouseup="setBoost(false)" ontouchstart="setBoost(true)" ontouchend="setBoost(false)">⚡</div>
   </div>
 </div>
 
@@ -577,7 +606,31 @@ function pickWormSkin(key, name, c1, c2, el) {
   el.classList.add("sel");
 }
 
-/* ================= WORMS ZONE 5D ENGINE (FIXED SPAWN SHIELD & SAFE PEER TRAIL) ================= */
+function tryLockLandscape() {
+  try {
+    if (document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    }
+    if (screen.orientation && screen.orientation.lock) {
+      screen.orientation.lock("landscape").catch(() => {});
+    }
+  } catch (e) {}
+}
+
+function unlockLandscape() {
+  try {
+    if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+    if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+  } catch (e) {}
+}
+
+/* =====================================================================
+   LANDSCAPE WORMS ZONE 5D ENGINE
+   - Controlled comfortable speed (2.05 normal / 3.6 boost)
+   - Bots NEVER ram player; Bots die if their head hits player body!
+   - Player dies ONLY if player's head hits a bot's body!
+   - >15 kills -> match cannot be won (0 payout)
+   ===================================================================== */
 const ARENA_RADIUS_INITIAL = 1800;
 const FOOD_ITEMS = [
   { icon: "🍎", val: 15 }, { icon: "🧀", val: 15 }, { icon: "🍔", val: 25 },
@@ -590,6 +643,8 @@ let snakeEngine = null;
 
 async function startMatchWithSync(mode) {
   document.getElementById("modeSelectModal").classList.add("hidden");
+  tryLockLandscape();
+
   const r = await fetch("/api/snake/start", {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ uid: state.uid, mode })
@@ -603,11 +658,11 @@ async function startMatchWithSync(mode) {
   const syncScr = document.getElementById("syncScreen");
   syncScr.classList.remove("hidden");
   let wait = d.wait_sec || 4;
-  document.getElementById("syncWaitSub").innerText = `Synchronizing arena (${wait}s)...`;
+  document.getElementById("syncWaitSub").innerText = `Synchronizing Landscape Arena (${wait}s)...`;
 
   const tmr = setInterval(() => {
     wait--;
-    document.getElementById("syncWaitSub").innerText = `Synchronizing arena (${Math.max(1, wait)}s)...`;
+    document.getElementById("syncWaitSub").innerText = `Synchronizing Landscape Arena (${Math.max(1, wait)}s)...`;
     if (wait <= 0) {
       clearInterval(tmr);
       syncScr.classList.add("hidden");
@@ -623,7 +678,19 @@ function runWormsZoneCanvas(matchInfo) {
   const mmCanvas = document.getElementById("minimapCanvas");
   const mmCtx = mmCanvas.getContext("2d");
 
-  function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+  function isPortraitRotated() {
+    return window.innerHeight > window.innerWidth;
+  }
+
+  function resize() {
+    if (isPortraitRotated()) {
+      canvas.width = window.innerHeight;
+      canvas.height = window.innerWidth;
+    } else {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+  }
   resize();
   window.addEventListener("resize", resize);
 
@@ -636,9 +703,9 @@ function runWormsZoneCanvas(matchInfo) {
     duration: matchInfo.duration_sec || 300,
     timeLeft: matchInfo.duration_sec || 300,
     elapsed: 0,
-    spawnShieldSec: 3, // 3-second invulnerability on spawn so player NEVER dies instantly on entry
+    spawnShieldSec: 3,
     zoneRadius: ARENA_RADIUS_INITIAL,
-    kills: 0, earned: 0, hunterMode: false,
+    kills: 0, earned: 0, overLimit: false,
     magnetTimer: 0, zoomTimer: 0,
     magnetCharges: 1, zoomCharges: 1,
     boosting: false, running: true,
@@ -669,10 +736,10 @@ function runWormsZoneCanvas(matchInfo) {
     });
   }
 
-  function makeSnake(id, name, isPlayer, isInvincibleBot, c1, c2, customX = null, customY = null) {
+  // Slower, smoother movement speed (2.05 instead of 3.1)
+  function makeSnake(id, name, isPlayer, c1, c2, customX = null, customY = null) {
     let sx = customX, sy = customY;
     if (sx === null || sy === null) {
-      // Ensure bots spawn at least 500px away from player spawn position
       do {
         const ang = Math.random() * Math.PI * 2;
         const dist = 350 + Math.random() * 900;
@@ -681,34 +748,38 @@ function runWormsZoneCanvas(matchInfo) {
       } while (!isPlayer && Math.hypot(sx - px0, sy - py0) < 520);
     }
     const pts = [];
-    for (let i = 0; i < 24; i++) pts.push({ x: sx - i * 8, y: sy });
+    for (let i = 0; i < 24; i++) pts.push({ x: sx - i * 7, y: sy });
     return {
-      id, name, isPlayer, isInvincibleBot, c1, c2,
+      id, name, isPlayer, c1, c2,
       angle: 0, targetAngle: 0,
-      speed: 3.1, score: isInvincibleBot ? 18500 : 1200,
-      radius: isInvincibleBot ? 17 : 14, pts, alive: true
+      speed: isPlayer ? 2.05 : 1.85,
+      score: isPlayer ? 15 : (400 + Math.floor(Math.random() * 3200)),
+      radius: 14, pts, alive: true
     };
   }
 
-  const player = makeSnake(state.uid, `Player_${state.uid}`, true, false, state.wormSkin.c1, state.wormSkin.c2, px0, py0);
-  player.score = 15;
+  const player = makeSnake(state.uid, `Player_${state.uid}`, true, state.wormSkin.c1, state.wormSkin.c2, px0, py0);
   world.snakes.push(player);
 
-  for (let i = 0; i < 5; i++) {
-    world.snakes.push(makeSnake(`ADMIN_BOT_${i}`, BOT_NAMES[i], false, true, "#38bdf8", "#bae6fd"));
-  }
-  const skins = [["#ef4444", "#fca5a5"], ["#10b981", "#6ee7b7"], ["#a855f7", "#e9d5ff"], ["#f97316", "#fed7aa"], ["#ec4899", "#fbcfe8"]];
-  for (let i = 0; i < 14; i++) {
+  const skins = [["#38bdf8", "#bae6fd"], ["#ef4444", "#fca5a5"], ["#10b981", "#6ee7b7"], ["#a855f7", "#e9d5ff"], ["#f97316", "#fed7aa"], ["#ec4899", "#fbcfe8"]];
+  for (let i = 0; i < 19; i++) {
     const s = skins[i % skins.length];
-    world.snakes.push(makeSnake(`BOT_${i}`, BOT_NAMES[(i + 5) % BOT_NAMES.length], false, false, s[0], s[1]));
+    world.snakes.push(makeSnake(`BOT_${i}`, BOT_NAMES[i % BOT_NAMES.length], false, s[0], s[1]));
   }
 
+  // Touch Joystick with automatic coordinate transform when CSS-rotated 90deg in Portrait
   const joyBase = document.getElementById("joystickBase");
   const joyKnob = document.getElementById("joystickKnob");
-  function handleJoy(cx, cy) {
+  function handleJoy(clientX, clientY) {
     const rect = joyBase.getBoundingClientRect();
-    const dx = cx - (rect.left + rect.width / 2);
-    const dy = cy - (rect.top + rect.height / 2);
+    let dx = clientX - (rect.left + rect.width / 2);
+    let dy = clientY - (rect.top + rect.height / 2);
+    if (isPortraitRotated()) {
+      // Map screen portrait touch deltas to rotated 90deg landscape coordinates
+      const tmp = dx;
+      dx = dy;
+      dy = -tmp;
+    }
     player.targetAngle = Math.atan2(dy, dx);
     const dist = Math.min(36, Math.hypot(dx, dy));
     joyKnob.style.transform = `translate(${Math.cos(player.targetAngle) * dist}px, ${Math.sin(player.targetAngle) * dist}px)`;
@@ -718,7 +789,14 @@ function runWormsZoneCanvas(matchInfo) {
   joyBase.ontouchend = () => { joyKnob.style.transform = "translate(0px, 0px)"; };
 
   canvas.onmousemove = e => { player.targetAngle = Math.atan2(e.clientY - canvas.height / 2, e.clientX - canvas.width / 2); };
-  canvas.ontouchmove = e => { if (e.touches[0]) player.targetAngle = Math.atan2(e.touches[0].clientY - canvas.height / 2, e.touches[0].clientX - canvas.width / 2); };
+  canvas.ontouchmove = e => {
+    if (e.touches[0]) {
+      let dx = e.touches[0].clientX - window.innerWidth / 2;
+      let dy = e.touches[0].clientY - window.innerHeight / 2;
+      if (isPortraitRotated()) { const t = dx; dx = dy; dy = -t; }
+      player.targetAngle = Math.atan2(dy, dx);
+    }
+  };
 
   snakeEngine = world;
 
@@ -733,13 +811,12 @@ function runWormsZoneCanvas(matchInfo) {
       if (d.peers) {
         d.peers.forEach(p => {
           if (!world.realPeers[p.uid]) {
-            const ps = makeSnake(p.uid, p.name, false, false, "#facc15", "#fef08a", p.x, p.y);
+            const ps = makeSnake(p.uid, p.name, false, "#facc15", "#fef08a", p.x, p.y);
             world.realPeers[p.uid] = ps;
             world.snakes.push(ps);
           }
           const tp = world.realPeers[p.uid];
           tp.targetAngle = p.angle; tp.score = p.score;
-          // Shift peer body segments smoothly instead of only moving pts[0]
           const nx = tp.pts[0].x + (p.x - tp.pts[0].x) * 0.5;
           const ny = tp.pts[0].y + (p.y - tp.pts[0].y) * 0.5;
           tp.pts.unshift({ x: nx, y: ny });
@@ -755,7 +832,7 @@ function runWormsZoneCanvas(matchInfo) {
     world.elapsed++;
     if (world.spawnShieldSec > 0) {
       world.spawnShieldSec--;
-      document.getElementById("spawnShieldBanner").innerText = `🛡️ Spawn Shield Active (${world.spawnShieldSec}s)`;
+      document.getElementById("spawnShieldBanner").innerText = `🛡️ Spawn Shield (${world.spawnShieldSec}s)`;
       if (world.spawnShieldSec <= 0) document.getElementById("spawnShieldBanner").classList.add("hidden");
     }
     if (world.magnetTimer > 0) world.magnetTimer--;
@@ -766,7 +843,7 @@ function runWormsZoneCanvas(matchInfo) {
 
     const sorted = [...world.snakes].filter(s => s.alive).sort((a, b) => b.score - a.score);
     document.getElementById("hudArenaCnt").innerText = sorted.length;
-    document.getElementById("hudLeaderboardRows").innerHTML = sorted.slice(0, 8).map((s, idx) => `
+    document.getElementById("hudLeaderboardRows").innerHTML = sorted.slice(0, 7).map((s, idx) => `
       <div class="hud-lb-row ${s.isPlayer ? 'me' : ''}">
         <span>${idx + 1}. ${s.name.slice(0, 14)}</span>
         <span>${Math.floor(s.score).toLocaleString()}</span>
@@ -778,7 +855,7 @@ function runWormsZoneCanvas(matchInfo) {
 
   async function reportKill(victimName) {
     const kb = document.getElementById("killFeedBanner");
-    kb.innerText = `⚔️ Defeated ${victimName}! (+70%)`;
+    kb.innerText = `⚔️ Eliminated ${victimName}! (+70%)`;
     kb.classList.remove("hidden");
     clearTimeout(window._kbt);
     window._kbt = setTimeout(() => kb.classList.add("hidden"), 2000);
@@ -791,7 +868,7 @@ function runWormsZoneCanvas(matchInfo) {
     if (kd.ok) {
       world.kills = kd.kills;
       world.earned = kd.earned;
-      world.hunterMode = Boolean(kd.hunter_mode);
+      world.overLimit = Boolean(kd.over_limit);
       document.getElementById("hudKillsCnt").innerText = world.kills;
       document.getElementById("hudEarnedCoins").innerText = Number(world.earned).toLocaleString();
     }
@@ -810,6 +887,7 @@ function runWormsZoneCanvas(matchInfo) {
 
   async function finalizeMatchOnServer(outcome, finalScore) {
     world.running = false;
+    unlockLandscape();
     document.getElementById("snakeArenaScreen").classList.add("hidden");
 
     const r = await fetch("/api/snake/finish", {
@@ -831,6 +909,18 @@ function runWormsZoneCanvas(matchInfo) {
 
   world.exitEarly = () => triggerDeathOrEnd("win", player.score);
 
+  function respawnBotSafely(bot) {
+    let rx, ry;
+    do {
+      const ang = Math.random() * Math.PI * 2;
+      const rDist = 320 + Math.random() * (world.zoneRadius * 0.6);
+      rx = Math.cos(ang) * rDist;
+      ry = Math.sin(ang) * rDist;
+    } while (Math.hypot(rx - player.pts[0].x, ry - player.pts[0].y) < 480);
+    bot.pts = Array.from({ length: 22 }, (_, idx) => ({ x: rx - idx * 6, y: ry }));
+    bot.score = 450;
+  }
+
   function loop() {
     if (!world.running) return;
     requestAnimationFrame(loop);
@@ -839,26 +929,23 @@ function runWormsZoneCanvas(matchInfo) {
       if (!s.alive) continue;
       if (!s.isPlayer) {
         const distC = Math.hypot(s.pts[0].x, s.pts[0].y);
+        const distToPlayer = Math.hypot(s.pts[0].x - player.pts[0].x, s.pts[0].y - player.pts[0].y);
         if (distC > world.zoneRadius - 140) {
           s.targetAngle = Math.atan2(-s.pts[0].y, -s.pts[0].x);
-        } else if (s.isInvincibleBot && world.hunterMode && player.alive) {
-          const lx = player.pts[0].x + Math.cos(player.angle) * 65;
-          const ly = player.pts[0].y + Math.sin(player.angle) * 65;
-          s.targetAngle = Math.atan2(ly - s.pts[0].y, lx - s.pts[0].x);
-        } else if (Math.random() < 0.05) {
-          s.targetAngle += (Math.random() - 0.5) * 1.4;
+        } else if (distToPlayer < 170) {
+          // Bots NEVER ram the player — they steer away from the player
+          s.targetAngle = Math.atan2(s.pts[0].y - player.pts[0].y, s.pts[0].x - player.pts[0].x);
+        } else if (Math.random() < 0.04) {
+          s.targetAngle += (Math.random() - 0.5) * 1.2;
         }
       }
 
       let diff = s.targetAngle - s.angle;
       while (diff > Math.PI) diff -= Math.PI * 2;
       while (diff < -Math.PI) diff += Math.PI * 2;
-      s.angle += diff * 0.14;
+      s.angle += diff * 0.12;
 
-      let spd = s.speed;
-      if (s.isPlayer && world.boosting) spd = 5.4;
-      if (s.isInvincibleBot && world.hunterMode) spd = 4.9;
-
+      const spd = (s.isPlayer && world.boosting) ? 3.6 : s.speed;
       const head = { x: s.pts[0].x + Math.cos(s.angle) * spd, y: s.pts[0].y + Math.sin(s.angle) * spd };
       s.pts.unshift(head);
 
@@ -867,7 +954,7 @@ function runWormsZoneCanvas(matchInfo) {
 
       if (Math.hypot(head.x, head.y) > world.zoneRadius) {
         if (s.isPlayer && world.spawnShieldSec <= 0) { triggerDeathOrEnd("died", s.score); return; }
-        else if (!s.isInvincibleBot) s.pts = Array.from({ length: 22 }, (_, i) => ({ x: -i * 6, y: 0 }));
+        else if (!s.isPlayer) respawnBotSafely(s);
       }
 
       const eatDist = (s.isPlayer && world.magnetTimer > 0) ? 140 : (s.radius + 14);
@@ -897,10 +984,12 @@ function runWormsZoneCanvas(matchInfo) {
       }
     }
 
-    // Snake-to-Snake Collisions (Respecting 3s Spawn Shield)
+    // Collision Rules:
+    // 1. Player's HEAD hits a Bot's BODY -> Player dies!
+    // 2. Bot's HEAD hits Player's BODY -> Bot dies & Player gets +70% kill reward!
     for (const attacker of world.snakes) {
       if (!attacker.alive) continue;
-      if (attacker.isPlayer && world.spawnShieldSec > 0) continue; // Player is protected during spawn shield
+      if (attacker.isPlayer && world.spawnShieldSec > 0) continue;
       const aHead = attacker.pts[0];
       for (const victim of world.snakes) {
         if (attacker === victim || !victim.alive) continue;
@@ -908,25 +997,19 @@ function runWormsZoneCanvas(matchInfo) {
         for (let i = 4; i < victim.pts.length; i += 2) {
           const seg = victim.pts[i];
           if (Math.hypot(aHead.x - seg.x, aHead.y - seg.y) < (attacker.radius + victim.radius) * 0.78) {
-            if (attacker.isInvincibleBot) break;
             if (attacker.isPlayer) {
+              // Player ran into a bot's body -> Player dies
               triggerDeathOrEnd("died", attacker.score);
               return;
             } else {
+              // Bot ran into Player (or another snake) -> Bot dies!
               if (victim.isPlayer) reportKill(attacker.name);
               world.deathBursts.push({ x: aHead.x, y: aHead.y, pts: [...attacker.pts], timer: 30 });
               for (let k = 0; k < 8; k++) {
                 const pSeg = attacker.pts[k * 2] || aHead;
                 world.foods.push({ x: pSeg.x, y: pSeg.y, icon: "🍔", val: 25 });
               }
-              let rx, ry;
-              do {
-                const ang = Math.random() * Math.PI * 2;
-                const rDist = 300 + Math.random() * (world.zoneRadius * 0.6);
-                rx = Math.cos(ang) * rDist; ry = Math.sin(ang) * rDist;
-              } while (Math.hypot(rx - player.pts[0].x, ry - player.pts[0].y) < 480);
-              attacker.pts = Array.from({ length: 22 }, (_, idx) => ({ x: rx - idx * 6, y: ry }));
-              attacker.score = 500;
+              respawnBotSafely(attacker);
               break;
             }
           }
@@ -963,11 +1046,11 @@ function runWormsZoneCanvas(matchInfo) {
 
     ctx.font = "22px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
     for (const f of world.foods) {
-      if (Math.abs(f.x - camX) < 900 && Math.abs(f.y - camY) < 900) ctx.fillText(f.icon, f.x, f.y);
+      if (Math.abs(f.x - camX) < 950 && Math.abs(f.y - camY) < 950) ctx.fillText(f.icon, f.x, f.y);
     }
 
     for (const p of world.powerItems) {
-      if (Math.abs(p.x - camX) < 900 && Math.abs(p.y - camY) < 900) {
+      if (Math.abs(p.x - camX) < 950 && Math.abs(p.y - camY) < 950) {
         ctx.save();
         ctx.beginPath(); ctx.arc(p.x, p.y, 24, 0, Math.PI * 2);
         ctx.fillStyle = p.type === "potion" ? "rgba(168, 85, 247, 0.35)" : "rgba(251, 191, 36, 0.35)";
@@ -991,7 +1074,6 @@ function runWormsZoneCanvas(matchInfo) {
       ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(6.8, -5.5, 2.3, 0, Math.PI * 2); ctx.arc(6.8, 5.5, 2.3, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
 
-      // Golden Spawn Shield Bubble around Player
       if (s.isPlayer && world.spawnShieldSec > 0) {
         ctx.save();
         ctx.strokeStyle = "#fde047";
@@ -1002,7 +1084,6 @@ function runWormsZoneCanvas(matchInfo) {
         ctx.stroke();
         ctx.restore();
       }
-      if (s.isInvincibleBot) { ctx.font = "16px sans-serif"; ctx.fillText("👑", h.x, h.y - 24); }
     }
 
     if (player.alive) {
@@ -1042,7 +1123,7 @@ function runWormsZoneCanvas(matchInfo) {
     mmCtx.beginPath(); mmCtx.arc(60, 60, world.zoneRadius * mmScale, 0, Math.PI * 2); mmCtx.stroke();
     for (const s of world.snakes) {
       if (!s.alive) continue;
-      mmCtx.fillStyle = s.isPlayer ? "#4ade80" : (s.isInvincibleBot ? "#ef4444" : "#ffffff");
+      mmCtx.fillStyle = s.isPlayer ? "#4ade80" : "#ffffff";
       mmCtx.beginPath(); mmCtx.arc(60 + s.pts[0].x * mmScale, 60 + s.pts[0].y * mmScale, s.isPlayer ? 3.5 : 2, 0, Math.PI * 2); mmCtx.fill();
     }
   }
