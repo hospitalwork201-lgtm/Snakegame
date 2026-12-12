@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rainbow Arena - Master Admin</title>
+  <style>
+    :root { --bg: #07080c; --card: #161924; --card2: #202433; --border: #2c3144; --text: #f3f4f6; --muted: #9ca3af; --gold: #f5b027; --green: #16a34a; --red: #dc2626; --blue: #2563eb; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 40px; }
+    .hidden { display: none !important; }
+    .flex { display: flex; } .justify-between { justify-content: space-between; } .items-center { align-items: center; } .gap-2 { gap: 8px; }
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 14px; }
+    .header { background: #12151f; border-bottom: 1px solid var(--border); padding: 12px 16px; position: sticky; top: 0; z-index: 50; }
+    .tabs { display: flex; gap: 8px; overflow-x: auto; padding: 12px 0; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+    .tab { background: var(--card); border: 1px solid var(--border); color: var(--muted); padding: 9px 14px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .tab.active { background: var(--gold); color: #111; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+    .btn { border: none; border-radius: 8px; padding: 8px 12px; font-weight: 700; font-size: 12px; cursor: pointer; color: #fff; }
+    .btn-gold { background: var(--gold); color: #111; } .btn-green { background: var(--green); } .btn-red { background: var(--red); } .btn-blue { background: var(--blue); } .btn-dark { background: var(--card2); border: 1px solid var(--border); }
+    input, select, textarea { width: 100%; background: #0b0d13; border: 1px solid var(--border); color: #fff; padding: 9px 10px; border-radius: 8px; font-size: 13px; margin: 4px 0 10px; }
+    .num-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 10px; }
+    .np-btn { background: var(--card2); border: 2px solid var(--border); border-radius: 10px; padding: 10px 4px; text-align: center; cursor: pointer; color: #fff; }
+    .np-btn.sel { border-color: var(--gold); background: rgba(245,176,39,0.22); }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th { background: #222636; color: var(--gold); padding: 9px 6px; text-align: left; }
+    td { padding: 9px 6px; border-bottom: 1px solid var(--border); }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.88); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 150; }
+    .modal-box { width: 100%; max-width: 680px; background: var(--card); border: 1px solid var(--gold); border-radius: 14px; padding: 18px; max-height: 90vh; overflow-y: auto; }
+    .toast { position: fixed; bottom: 20px; right: 20px; background: #181b26; border: 1px solid var(--gold); padding: 10px 16px; border-radius: 10px; font-size: 12px; font-weight: 700; z-index: 200; }
+  </style>
+</head>
+<body>
+<div id="loginBox" style="max-width:360px; margin:80px auto; padding:20px;" class="card">
+  <h2 style="text-align:center; color:var(--gold); margin-bottom:14px;">🌈 Admin Login</h2>
+  <input id="admU" type="text" placeholder="Username" />
+  <input id="admP" type="password" placeholder="Password" />
+  <button class="btn btn-gold" style="width:100%; padding:11px;" onclick="doLogin()">Login</button>
+</div>
+
+<div id="app" class="hidden">
+  <div class="header">
+    <div class="container flex justify-between items-center" style="padding:0;">
+      <strong style="color:var(--gold);">🐍🌈 Rainbow Arena • MASTER ADMIN</strong>
+      <button class="btn btn-red" onclick="location.reload()">Logout</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="tabs">
+      <div id="t-games" class="tab active" onclick="swTab('games')">🐍 Snake & 🎯 Go Go Control</div>
+      <div id="t-fin" class="tab" onclick="swTab('fin')">💰 Finance (<span id="pCnt">0</span>)</div>
+      <div id="t-users" class="tab" onclick="swTab('users')">👥 Players & Daily/Monthly Audit</div>
+      <div id="t-gift" class="tab" onclick="swTab('gift')">🧧 Gift Codes & Bank Accounts</div>
+      <div id="t-rules" class="tab" onclick="swTab('rules')">📜 ဂိမ်းစည်းမျဉ်း & Settings</div>
+    </div>
+
+    <div id="v-games">
+      <div class="card">
+        <div class="flex justify-between items-center">
+          <strong style="color:var(--gold);">🎯 Go Go Round: <span id="pId">-</span> (<span id="pRem">00</span>s)</strong>
+          <button class="btn btn-dark" onclick="forceGogo(null)">Smart Auto</button>
+        </div>
+        <div class="num-grid" id="numGrid"></div>
+      </div>
+
+      <div class="card">
+        <strong style="color:var(--gold);">🐍 Snake Arena Matches (70% Player / 30% House • 5 Invincible Bots • >=15 Kills Auto-Lose)</strong>
+        <table style="margin-top:8px;">
+          <thead><tr><th>Time</th><th>Match ID</th><th>Player ID</th><th>Mode</th><th>Fee</th><th>Kills</th><th>Payout</th><th>Status</th></tr></thead>
+          <tbody id="snakeBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="v-fin" class="hidden">
+      <div class="card">
+        <strong style="color:var(--gold);">💰 Deposit & Withdraw Requests (Includes 11:00 PM Auto-Cashouts)</strong>
+        <table style="margin-top:8px;">
+          <thead><tr><th>Order</th><th>Type</th><th>User ID</th><th>Method / Info</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="finBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="v-users" class="hidden">
+      <div class="card">
+        <strong style="color:var(--gold);">👥 Players List & Daily/Monthly Audit</strong>
+        <table style="margin-top:8px;">
+          <thead><tr><th>ID</th><th>Telegram</th><th>Balance</th><th>Bound Payment</th><th>Actions</th></tr></thead>
+          <tbody id="usersBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="v-gift" class="hidden">
+      <div class="card">
+        <strong style="color:var(--gold);">🧧 Gift Code ထုတ်လုပ်ရန် (Fixed / Split Total Pool)</strong>
+        <div class="flex gap-2" style="margin-top:8px;">
+          <input id="gcCode" placeholder="Code (RAINBOW500)" />
+          <select id="gcMode"><option value="fixed">Fixed per User</option><option value="split">Split Total Pool</option></select>
+          <input id="gcAmt" type="number" value="1000" placeholder="Amount / Total Pool" />
+          <input id="gcMax" type="number" value="50" placeholder="Max Users" />
+        </div>
+        <button class="btn btn-gold" onclick="saveGiftCode()">+ Create Gift Code</button>
+        <div id="giftList" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="card">
+        <strong style="color:var(--gold);">🏦 Admin KPay / WavePay Receiver Accounts (ကျပန်းအလှည့်ကျ ပေါ်မည်)</strong>
+        <div class="flex gap-2" style="margin-top:8px;">
+          <select id="newPayM" style="width:140px;"><option value="KBZPAY">KBZPAY</option><option value="WAVEPAY">WAVEPAY</option></select>
+          <input id="newPayNum" placeholder="Phone Number" />
+          <input id="newPayName" placeholder="Account Name" />
+        </div>
+        <button class="btn btn-green" onclick="addPayAcc()">+ Add Account</button>
+        <div id="payAccList" style="margin-top:10px;"></div>
+      </div>
+    </div>
+
+    <div id="v-rules" class="hidden">
+      <div class="card">
+        <strong style="color:var(--gold);">📜 ဂိမ်းစည်းမျဉ်း ပြင်ဆင်ရန်</strong>
+        <textarea id="cfgRules" rows="6"></textarea>
+        <strong style="color:var(--gold);">☎️ Service Text</strong>
+        <textarea id="cfgService" rows="4"></textarea>
+        <div class="flex gap-2">
+          <div><label style="font-size:11px;">Snake Max Players</label><input id="cfgSnkMax" type="number" /></div>
+          <div><label style="font-size:11px;">Invincible Bot Count</label><input id="cfgSnkBots" type="number" /></div>
+          <div><label style="font-size:11px;">Kill Lose Limit (>=)</label><input id="cfgSnkLimit" type="number" /></div>
+        </div>
+        <button class="btn btn-gold" onclick="saveRules()">Save Rules & Snake Settings</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PLAYER DAILY / MONTHLY AUDIT REPORT MODAL -->
+<div id="playerReportModal" class="modal-backdrop hidden" onclick="if(event.target.id==='playerReportModal')this.classList.add('hidden')">
+  <div class="modal-box">
+    <div class="flex justify-between items-center" style="margin-bottom:10px;">
+      <strong style="color:var(--gold);">📊 ကစားသမား နေ့ရက်/လစဉ် စာရင်းစစ်ဆေးရန် — ID: <span id="repUidTitle">-</span></strong>
+      <span style="cursor:pointer;" onclick="document.getElementById('playerReportModal').classList.add('hidden')">✕</span>
+    </div>
+    <div class="flex gap-2" style="margin-bottom:10px;">
+      <input id="repDateInp" type="date" onchange="document.getElementById('repMonthInp').value=''; loadPlayerReport();" />
+      <input id="repMonthInp" type="month" onchange="document.getElementById('repDateInp').value=''; loadPlayerReport();" />
+      <button class="btn btn-dark" onclick="document.getElementById('repDateInp').value=''; document.getElementById('repMonthInp').value=''; loadPlayerReport();">All Time</button>
+    </div>
+    <div id="repSummaryBox" style="background:#0b0d13; padding:12px; border-radius:10px; font-size:12px;"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+let actor = "", D = {}, activeRepUid = "";
+function toast(m){ const t=document.getElementById("toast"); t.innerText=m; t.classList.remove("hidden"); setTimeout(()=>t.classList.add("hidden"),2400); }
+
+async function doLogin() {
+  const r = await fetch("/api/admin/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: document.getElementById("admU").value, password: document.getElementById("admP").value }) });
+  const d = await r.json();
+  if (!r.ok || !d.ok) return toast("❌ Invalid Admin");
+  actor = d.admin.username;
+  document.getElementById("loginBox").classList.add("hidden");
+  document.getElementById("app").classList.remove("hidden");
+  syncAdmin(true);
+  setInterval(() => syncAdmin(false), 3000);
+}
+
+function swTab(t) {
+  ["games", "fin", "users", "gift", "rules"].forEach(x => {
+    document.getElementById("v-" + x).classList.add("hidden");
+    document.getElementById("t-" + x).classList.remove("active");
+  });
+  document.getElementById("v-" + t).classList.remove("hidden");
+  document.getElementById("t-" + t).classList.add("active");
+}
+
+async function syncAdmin(fill) {
+  const r = await fetch("/api/admin/state");
+  D = await r.json();
+  const c = D.config || {}, p = D.current_pool || {};
+  document.getElementById("pId").innerText = p.period || "-";
+  document.getElementById("pRem").innerText = String(p.timeRemaining || 0).padStart(2, "0");
+
+  const ng = document.getElementById("numGrid"); ng.innerHTML = "";
+  for (let i = 0; i <= 9; i++) {
+    ng.innerHTML += `<div class="np-btn ${D.forced_gogo===i?'sel':''}" onclick="forceGogo(${i})"><b>${i}</b><div style="font-size:10px;color:var(--gold)">K${Number((p.nums||{})[i]||0).toLocaleString()}</div></div>`;
+  }
+
+  document.getElementById("snakeBody").innerHTML = (D.snake_matches || []).map(m => `
+    <tr><td>${m.time}</td><td>${m.match_id}</td><td><b>${m.uid}</b></td><td>${m.mode}</td><td>K${m.fee}</td><td><b>${m.kills}</b></td><td>K${m.payout}</td><td>${m.status}</td></tr>
+  `).join("");
+
+  document.getElementById("pCnt").innerText = (D.finance || []).filter(x => x.status === "Pending").length;
+  document.getElementById("finBody").innerHTML = (D.finance || []).slice(0, 40).map(f => `
+    <tr>
+      <td>${f.id}</td><td><b>${f.type}</b></td><td><b>${f.uid}</b></td><td>${f.method}<br><small>${f.ref}</small></td>
+      <td><b>K${Number(f.amount).toLocaleString()}</b></td><td>${f.status}</td>
+      <td>${f.status==='Pending'?`<button class="btn btn-green" onclick="finAct('${f.id}','Approved')">Approve</button> <button class="btn btn-red" onclick="finAct('${f.id}','Rejected')">Reject</button>`:'-'}</td>
+    </tr>
+  `).join("");
+
+  document.getElementById("usersBody").innerHTML = (D.users || []).map(u => {
+    const bp = u.boundPayment || {};
+    return `
+      <tr>
+        <td><b>${u.uid}</b></td><td>${u.tg_name} (${u.tg_username})</td><td style="color:#22c55e"><b>K${Number(u.balance).toLocaleString()}</b></td>
+        <td>KPay: ${bp.kpay_phone || '-'} | Wave: ${bp.wave_phone || '-'}</td>
+        <td>
+          <button class="btn btn-blue" onclick="openRep('${u.uid}')">📊 Audit</button>
+          <button class="btn btn-green" onclick="sendBonus('${u.uid}')">+Bonus</button>
+          <button class="btn btn-gold" onclick="editBank('${u.uid}')">Edit Bank</button>
+        </td>
+      </tr>
+    `;
+  }).join("");
+
+  document.getElementById("giftList").innerHTML = (D.gift_codes || []).map(g => `<div class="flex justify-between" style="padding:6px 0;border-bottom:1px solid var(--border);"><span><b>${g.code}</b> (${g.mode}) • ${(g.claimed_by||[]).length}/${g.max_claims}</span><button class="btn btn-red" onclick="delGift('${g.code}')">Del</button></div>`).join("");
+  document.getElementById("payAccList").innerHTML = (D.payment_accounts || []).map((a, idx) => `<div class="flex justify-between" style="padding:6px 0;border-bottom:1px solid var(--border);"><span><b>${a.method}</b> • ${a.number} (${a.name})</span><button class="btn btn-red" onclick="delPay(${idx})">Del</button></div>`).join("");
+
+  if (fill) {
+    document.getElementById("cfgRules").value = c.game_rules || "";
+    document.getElementById("cfgService").value = c.service_text || "";
+    document.getElementById("cfgSnkMax").value = c.snake_max_players || 20;
+    document.getElementById("cfgSnkBots").value = c.snake_bot_count || 5;
+    document.getElementById("cfgSnkLimit").value = c.snake_kill_limit || 15;
+  }
+}
+
+function openRep(uid) {
+  activeRepUid = uid;
+  document.getElementById("repUidTitle").innerText = uid;
+  document.getElementById("playerReportModal").classList.remove("hidden");
+  loadPlayerReport();
+}
+async function loadPlayerReport() {
+  const dVal = document.getElementById("repDateInp").value;
+  const mVal = document.getElementById("repMonthInp").value;
+  const r = await fetch(`/api/admin/player_report?uid=${activeRepUid}&date=${dVal}&month=${mVal}`);
+  const d = await r.json();
+  if (!d.ok) return;
+  const s = d.report.summary;
+  document.getElementById("repSummaryBox").innerHTML = `
+    <b>Filter: ${d.report.filter}</b><br><br>
+    • ငွေသွင်းစုစုပေါင်း: <b style="color:#22c55e">K${Number(s.deposit).toLocaleString()}</b><br>
+    • ငွေထုတ်စုစုပေါင်း: <b style="color:#ef4444">K${Number(s.withdraw).toLocaleString()}</b><br>
+    • စုစုပေါင်းထိုးကြေး: <b>K${Number(s.totalBet).toLocaleString()}</b><br>
+    • စုစုပေါင်းအနိုင်ရငွေ: <b style="color:#22c55e">K${Number(s.totalWin).toLocaleString()}</b><br>
+    • ရရှိထားသော Bonus: <b style="color:var(--gold)">K${Number(s.totalBonus).toLocaleString()}</b>
+  `;
+}
+
+async function saveGiftCode() {
+  const mode = document.getElementById("gcMode").value;
+  const val = Number(document.getElementById("gcAmt").value);
+  await fetch("/api/admin/gift_code_save", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ actor, code: document.getElementById("gcCode").value, mode, amount: mode==="fixed"?val:0, total_pool: mode==="split"?val:0, max_claims: Number(document.getElementById("gcMax").value) })
+  });
+  toast("✓ Gift Code Saved"); syncAdmin(false);
+}
+async function delGift(code) { await fetch("/api/admin/gift_code_delete", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code }) }); syncAdmin(false); }
+async function addPayAcc() {
+  const accs = [...(D.payment_accounts || []), { id: Date.now(), method: document.getElementById("newPayM").value, number: document.getElementById("newPayNum").value, name: document.getElementById("newPayName").value }];
+  await fetch("/api/admin/payment_accounts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ actor, accounts: accs }) });
+  toast("✓ Added"); syncAdmin(false);
+}
+async function delPay(idx) {
+  const accs = (D.payment_accounts || []).filter((_, i) => i !== idx);
+  await fetch("/api/admin/payment_accounts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ actor, accounts: accs }) });
+  syncAdmin(false);
+}
+
+async function forceGogo(num) { await fetch("/api/admin/force_result", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ actor, num }) }); toast("🎯 Updated"); syncAdmin(false); }
+async function finAct(id, status) { await fetch("/api/admin/finance_action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ actor, id, status }) }); toast("✓ " + status); syncAdmin(false); }
+async function sendBonus(uid) {
+  const amt = Number(prompt("Bonus Amount (MMK):", "1000"));
+  const note = prompt("Note:", "Admin Bonus");
+  if (!amt) return;
+  await fetch("/api/admin/send_bonus", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ actor, uid, amount: amt, note }) });
+  toast("🎁 Bonus Sent!"); syncAdmin(false);
+}
+async function editBank(uid) {
+  const kp = prompt("KBZPay Phone (blank to clear):");
+  const kn = prompt("KBZPay Name:");
+  const wp = prompt("WavePay Phone:");
+  const wn = prompt("WavePay Name:");
+  await fetch("/api/admin/edit_player_payment", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ actor, uid, kpay_phone: kp||"", kpay_name: kn||"", wave_phone: wp||"", wave_name: wn||"" }) });
+  toast("✓ Bank Updated!"); syncAdmin(false);
+}
+async function saveRules() {
+  await fetch("/api/admin/config", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      actor,
+      config: {
+        game_rules: document.getElementById("cfgRules").value,
+        service_text: document.getElementById("cfgService").value,
+        snake_max_players: Number(document.getElementById("cfgSnkMax").value || 20),
+        snake_bot_count: Number(document.getElementById("cfgSnkBots").value || 5),
+        snake_kill_limit: Number(document.getElementById("cfgSnkLimit").value || 15)
+      }
+    })
+  });
+  toast("✓ Rules & Settings Saved!");
+}
+</script>
+</body>
+</html>
