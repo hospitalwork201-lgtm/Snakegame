@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Worms Zone Arena & Go Go Game</title>
+  <title>Worms Zone 5D Arena & Go Go</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
@@ -20,8 +20,7 @@
       width: 100%; max-width: 480px; min-height: 100vh; position: relative; padding-bottom: 84px; overflow-x: hidden;
       background-color: #240b3b;
       background-image: radial-gradient(#170626 11px, transparent 12px), radial-gradient(#170626 11px, transparent 12px);
-      background-size: 64px 64px;
-      background-position: 0 0, 32px 32px;
+      background-size: 64px 64px; background-position: 0 0, 32px 32px;
       box-shadow: 0 0 50px rgba(0,0,0,0.95);
     }
     .hidden { display: none !important; }
@@ -31,37 +30,27 @@
     .text-gold { color: var(--gold); } .text-green { color: #4ade80; } .text-red { color: #f87171; } .text-muted { color: var(--text-muted); }
     .font-bold { font-weight: 800; } .text-xs { font-size: 11px; } .text-sm { font-size: 13px; } .text-base { font-size: 15px; } .text-lg { font-size: 18px; } .text-xl { font-size: 22px; }
 
-    /* TOP BAR (MATCHING VIDEO 0:00) */
+    /* TOP BAR */
     .wz-top-bar { padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; z-index: 30; position: relative; }
-    .wz-profile-pill { background: rgba(15, 6, 28, 0.75); border: 2px solid #6b21a8; border-radius: 24px; padding: 4px 12px 4px 6px; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .wz-profile-pill { background: rgba(15, 6, 28, 0.78); border: 2px solid #6b21a8; border-radius: 24px; padding: 4px 12px 4px 6px; display: flex; align-items: center; gap: 8px; cursor: pointer; }
     .wz-lvl-badge { background: linear-gradient(180deg, #f97316, #c2410c); border: 2px solid #fde047; border-radius: 50%; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 12px; }
-    .wz-coin-pill { background: rgba(15, 6, 28, 0.8); border: 2px solid #fbbf24; border-radius: 24px; padding: 5px 12px; display: flex; align-items: center; gap: 6px; font-weight: 900; font-size: 13px; color: #fde047; cursor: pointer; }
+    .wz-coin-pill { background: rgba(15, 6, 28, 0.85); border: 2px solid #fbbf24; border-radius: 24px; padding: 5px 12px; display: flex; align-items: center; gap: 6px; font-weight: 900; font-size: 13px; color: #fde047; cursor: pointer; }
     .wz-plus-btn { background: #22c55e; color: #fff; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 14px; }
 
-    /* WORMS ZONE 3D LOGO & CENTER STAGE */
-    .wz-lobby-stage { text-align: center; padding: 8px 16px 14px; position: relative; }
+    /* WORMS ZONE 5D LOBBY */
+    .wz-lobby-stage { text-align: center; padding: 6px 16px 14px; position: relative; }
     .wz-logo-title {
-      font-size: 38px; font-weight: 900; line-height: 0.95; letter-spacing: 1px;
+      font-size: 40px; font-weight: 900; line-height: 0.95; letter-spacing: 1px;
       background: linear-gradient(180deg, #fef08a 0%, #f59e0b 55%, #b45309 100%);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 4px 0 #451a03) drop-shadow(0 0 16px rgba(251,191,36,0.45));
+      filter: drop-shadow(0 4px 0 #451a03) drop-shadow(0 0 18px rgba(251,191,36,0.5));
     }
-    .wz-logo-sub {
-      font-size: 26px; font-weight: 900; color: #fff; letter-spacing: 3px;
-      text-shadow: 0 3px 0 #3b0764, 0 0 12px #a855f7; margin-top: -2px;
-    }
+    .wz-logo-sub { font-size: 26px; font-weight: 900; color: #fff; letter-spacing: 3px; text-shadow: 0 3px 0 #3b0764, 0 0 12px #a855f7; margin-top: -2px; }
 
-    .wz-mascot-row { display: flex; justify-content: center; align-items: center; gap: 14px; margin: 16px 0; }
-    .wz-chest-card {
-      background: linear-gradient(180deg, #3b1764, #1e0936); border: 2px solid #a855f7; border-radius: 16px;
-      padding: 10px 14px; box-shadow: 0 8px 18px rgba(0,0,0,0.5); cursor: pointer;
-    }
-    .wz-worm-preview {
-      width: 110px; height: 86px; border-radius: 20px; background: rgba(15, 6, 28, 0.55);
-      border: 2px dashed rgba(251,191,36,0.5); display: flex; flex-direction: column; align-items: center; justify-content: center;
-    }
+    .wz-mascot-row { display: flex; justify-content: center; align-items: center; gap: 12px; margin: 14px 0; }
+    .wz-chest-card { background: linear-gradient(180deg, #3b1764, #1e0936); border: 2px solid #a855f7; border-radius: 16px; padding: 10px 14px; box-shadow: 0 8px 18px rgba(0,0,0,0.5); cursor: pointer; }
+    .wz-worm-preview { width: 115px; height: 86px; border-radius: 20px; background: rgba(15, 6, 28, 0.6); border: 2px dashed rgba(251,191,36,0.55); display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
 
-    /* BIG 3D "TO BATTLE!" & "WORKSHOP" BUTTONS (VIDEO 0:00) */
     .btn-battle-3d {
       width: 86%; max-width: 310px; margin: 0 auto; display: block;
       background: var(--green-3d); border: 3px solid #bbf7d0; border-radius: 20px;
@@ -78,92 +67,52 @@
       text-shadow: 0 1px 0 #0c4a6e; box-shadow: 0 4px 0 #0c4a6e; cursor: pointer;
     }
 
-    /* MODE SELECTION MODAL (VIDEO 0:01 - 3 VERTICAL CARDS) */
-    .mode-select-overlay {
-      position: fixed; inset: 0; background: rgba(9, 3, 18, 0.88); backdrop-filter: blur(6px);
-      z-index: 250; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 14px;
-    }
+    /* MODE SELECTION CARDS */
+    .mode-select-overlay { position: fixed; inset: 0; background: rgba(9, 3, 18, 0.88); backdrop-filter: blur(6px); z-index: 250; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 14px; }
     .mode-cards-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; max-width: 450px; }
-    .wz-mode-card {
-      background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%); color: #0f172a;
-      border: 3px solid #60a5fa; border-radius: 18px; padding: 14px 6px; text-align: center;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.65); display: flex; flex-direction: column; justify-content: space-between;
-    }
+    .wz-mode-card { background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%); color: #0f172a; border: 3px solid #60a5fa; border-radius: 18px; padding: 14px 6px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.65); display: flex; flex-direction: column; justify-content: space-between; }
     .wz-mode-card.time-card { border-color: #a855f7; background: linear-gradient(180deg, #faf5ff 0%, #e9d5ff 100%); }
     .wz-mode-card.hard-card { border-color: #f59e0b; background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%); }
-    .wz-hex-badge { width: 56px; height: 56px; margin: 0 auto 8px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 30px; color: #fff; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
-    .wz-card-play-btn {
-      background: var(--green-3d); border: 2px solid #86efac; border-radius: 12px;
-      padding: 8px 4px; color: #fff; font-weight: 900; font-size: 14px; cursor: pointer;
-      box-shadow: 0 3px 0 #14532d; margin-top: 10px;
-    }
+    .wz-hex-badge { width: 54px; height: 54px; margin: 0 auto 8px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 28px; color: #fff; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+    .wz-card-play-btn { background: var(--green-3d); border: 2px solid #86efac; border-radius: 12px; padding: 8px 4px; color: #fff; font-weight: 900; font-size: 14px; cursor: pointer; box-shadow: 0 3px 0 #14532d; margin-top: 10px; }
 
-    /* SYNCHRONIZING SCREEN (VIDEO 0:02 - 0:03) */
-    .sync-black-screen {
-      position: fixed; inset: 0; background: #000000; z-index: 360;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff;
-    }
+    /* SYNCHRONIZING SCREEN */
+    .sync-black-screen { position: fixed; inset: 0; background: #000000; z-index: 360; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; }
     .sync-cubes { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; width: 32px; height: 32px; margin-bottom: 12px; animation: spinSlow 1.4s linear infinite; }
     .sync-cubes div { background: #fff; border-radius: 2px; }
     .sync-cubes div:nth-child(2) { opacity: 0.4; }
     @keyframes spinSlow { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
-    /* FULLSCREEN WORMS ZONE ARENA (VIDEO 0:04 - 0:11) */
-    .snake-arena-screen { position: fixed; inset: 0; z-index: 300; background: #240b3b; overflow: hidden; user-select: none; }
+    /* FULLSCREEN WORMS ZONE 5D ARENA */
+    .snake-arena-screen { position: fixed; inset: 0; z-index: 300; background: #1d0830; overflow: hidden; user-select: none; }
     #snakeCanvas { width: 100%; height: 100%; display: block; touch-action: none; }
 
-    .hud-leaderboard {
-      position: absolute; top: 8px; left: 8px; background: rgba(12, 5, 22, 0.55);
-      border-radius: 10px; padding: 6px 10px; font-size: 10.5px; color: #fff; pointer-events: none; min-width: 168px;
-    }
+    .hud-leaderboard { position: absolute; top: 8px; left: 8px; background: rgba(12, 5, 22, 0.58); border-radius: 10px; padding: 6px 10px; font-size: 10.5px; color: #fff; pointer-events: none; min-width: 168px; border: 1px solid rgba(255,255,255,0.1); }
     .hud-lb-row { display: flex; justify-content: space-between; gap: 8px; padding: 1px 0; }
     .hud-lb-row.me { color: #fbbf24; font-weight: 900; }
 
     .hud-top-center { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; }
-    .hud-pill { background: rgba(12, 5, 22, 0.78); border: 1.5px solid #fbbf24; border-radius: 20px; padding: 4px 12px; font-size: 12px; font-weight: 800; color: #fff; }
+    .hud-pill { background: rgba(12, 5, 22, 0.8); border: 1.5px solid #fbbf24; border-radius: 20px; padding: 4px 12px; font-size: 12px; font-weight: 800; color: #fff; }
+    .shield-banner { background: rgba(16, 185, 129, 0.92); border: 1.5px solid #fde047; color: #fff; font-size: 11px; font-weight: 900; padding: 4px 12px; border-radius: 14px; }
     .kill-banner { background: rgba(220, 38, 38, 0.92); border: 1.5px solid #fde047; color: #fff; font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 14px; }
 
     .hud-top-right { position: absolute; top: 8px; right: 8px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
-    .hud-coin-box { background: rgba(12, 5, 22, 0.78); border: 1.5px solid #fbbf24; border-radius: 20px; padding: 4px 12px; font-weight: 900; font-size: 13px; color: #fde047; }
-    #minimapCanvas { width: 88px; height: 88px; background: rgba(10, 4, 18, 0.75); border: 1.5px solid rgba(255,255,255,0.28); border-radius: 8px; }
+    .hud-coin-box { background: rgba(12, 5, 22, 0.8); border: 1.5px solid #fbbf24; border-radius: 20px; padding: 4px 12px; font-weight: 900; font-size: 13px; color: #fde047; }
+    #minimapCanvas { width: 88px; height: 88px; background: rgba(10, 4, 18, 0.78); border: 1.5px solid rgba(255,255,255,0.28); border-radius: 8px; }
 
-    /* ON-SCREEN JOYSTICK (VIDEO 0:05 - 0:11) */
-    .touch-joystick-base {
-      position: absolute; right: 24px; bottom: 76px; width: 108px; height: 108px;
-      border-radius: 50%; border: 2.5px solid rgba(245, 158, 11, 0.75);
-      background: rgba(245, 158, 11, 0.06); z-index: 315; touch-action: none;
-    }
-    .touch-joystick-knob {
-      position: absolute; top: 50%; left: 50%; width: 32px; height: 32px;
-      margin: -16px 0 0 -16px; border-radius: 50%;
-      background: radial-gradient(circle, #ffffff, #cbd5e1);
-      box-shadow: 0 0 10px rgba(255,255,255,0.9); pointer-events: none;
-    }
+    .touch-joystick-base { position: absolute; right: 24px; bottom: 76px; width: 108px; height: 108px; border-radius: 50%; border: 2.5px solid rgba(245, 158, 11, 0.75); background: rgba(245, 158, 11, 0.08); z-index: 315; touch-action: none; }
+    .touch-joystick-knob { position: absolute; top: 50%; left: 50%; width: 32px; height: 32px; margin: -16px 0 0 -16px; border-radius: 50%; background: radial-gradient(circle, #ffffff, #cbd5e1); box-shadow: 0 0 10px rgba(255,255,255,0.9); pointer-events: none; }
 
-    /* BOTTOM 3 POWERUPS (MAGNET, SPEED, ZOOM - VIDEO 0:04) */
     .hud-powerups { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); display: flex; gap: 14px; z-index: 310; }
-    .pu-btn {
-      width: 50px; height: 50px; border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #fbbf24, #b45309);
-      border: 2.5px solid #fff; color: #111; font-size: 22px;
-      display: flex; align-items: center; justify-content: center; position: relative; cursor: pointer;
-      box-shadow: 0 6px 14px rgba(0,0,0,0.65);
-    }
+    .pu-btn { width: 50px; height: 50px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #fbbf24, #b45309); border: 2.5px solid #fff; color: #111; font-size: 22px; display: flex; align-items: center; justify-content: center; position: relative; cursor: pointer; box-shadow: 0 6px 14px rgba(0,0,0,0.65); }
     .pu-badge { position: absolute; bottom: -3px; right: -3px; background: #fff; color: #111; font-size: 10px; font-weight: 900; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 1.5px solid #111; }
 
-    /* SUMMARY / LAST CHANCE CARD (VIDEO 0:12) */
-    .wz-summary-overlay {
-      position: fixed; inset: 0; background: rgba(10, 4, 18, 0.88); backdrop-filter: blur(5px);
-      z-index: 350; display: flex; align-items: center; justify-content: center; padding: 18px;
-    }
-    .wz-summary-box {
-      width: 100%; max-width: 350px; background: linear-gradient(180deg, #2e1065 0%, #170626 100%);
-      border: 3px solid #fbbf24; border-radius: 24px; padding: 20px 16px; text-align: center;
-      box-shadow: 0 0 40px rgba(251, 191, 36, 0.45);
-    }
+    /* SUMMARY OVERLAY */
+    .wz-summary-overlay { position: fixed; inset: 0; background: rgba(10, 4, 18, 0.88); backdrop-filter: blur(5px); z-index: 350; display: flex; align-items: center; justify-content: center; padding: 18px; }
+    .wz-summary-box { width: 100%; max-width: 350px; background: linear-gradient(180deg, #2e1065 0%, #170626 100%); border: 3px solid #fbbf24; border-radius: 24px; padding: 20px 16px; text-align: center; box-shadow: 0 0 40px rgba(251, 191, 36, 0.45); }
     .wz-stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: rgba(0,0,0,0.35); border-radius: 14px; padding: 12px; margin: 12px 0; font-size: 12px; }
 
-    /* STANDARD CARDS & GO GO STYLES */
+    /* CARDS & GO GO */
     .card { background: rgba(24, 10, 42, 0.92); border: 1.5px solid var(--border); border-radius: 16px; padding: 14px; margin: 12px 14px; }
     .btn { border: none; border-radius: 10px; padding: 10px 14px; font-weight: 800; font-size: 13px; cursor: pointer; }
     .btn-gold { background: var(--gold-3d); color: #111; }
@@ -174,7 +123,6 @@
     .btn-dark { background: var(--bg-card-2); color: #fff; border: 1px solid var(--border); }
     .input-field, select { width: 100%; background: #12061f; border: 1.5px solid var(--border); color: #fff; padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-top: 6px; margin-bottom: 10px; }
 
-    /* GO GO 10s BLUR & TICKET */
     .bet-zone-wrap { position: relative; }
     .bet-zone-blur { filter: blur(5px); pointer-events: none; opacity: 0.45; }
     .lock-overlay { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(10, 4, 18, 0.6); border-radius: 14px; }
@@ -238,7 +186,6 @@
 
   <!-- MAIN APP -->
   <div id="mainAppContent" class="hidden">
-    <!-- TOP BAR (PROFILE + COINS) -->
     <div class="wz-top-bar">
       <div class="flex items-center gap-2">
         <button id="backBtn" class="btn btn-dark hidden" style="padding:5px 10px; border-radius:20px;" onclick="handleBackNav()">←</button>
@@ -257,7 +204,7 @@
       </div>
     </div>
 
-    <!-- PAGE 1: WORMS ZONE LOBBY (MATCHING VIDEO 0:00) -->
+    <!-- PAGE 1: WORMS ZONE LOBBY -->
     <div id="pageSnake">
       <div class="wz-lobby-stage">
         <div class="wz-logo-title">WORMS</div>
@@ -269,7 +216,7 @@
             <div class="text-xs font-bold text-green" style="margin-top:4px;" id="chestStatusTxt">Ready</div>
           </div>
           <div class="wz-worm-preview" onclick="openWorkshopModal()">
-            <div style="font-size:40px;" id="selectedWormEmoji">🐍</div>
+            <div style="font-size:40px;">🐍</div>
             <div class="text-xs font-bold text-gold" id="selectedSkinName">Classic White</div>
           </div>
           <div class="wz-chest-card" onclick="openWheelModal()">
@@ -278,19 +225,17 @@
           </div>
         </div>
 
-        <!-- BIG GREEN "TO BATTLE!" BUTTON -->
         <button class="btn-battle-3d" onclick="openModeSelectModal()">To battle!</button>
         <button class="btn-workshop-3d" onclick="openWorkshopModal()">🎨 Workshop (Skins)</button>
       </div>
 
-      <!-- RECENT ARENA MATCHES -->
       <div class="card">
         <div class="font-bold text-sm text-gold" style="margin-bottom:8px;">🏆 Recent Arena Battles</div>
         <div id="snakeHistoryList"><div class="text-xs text-muted">ပွဲစဉ်မှတ်တမ်း မရှိသေးပါ</div></div>
       </div>
     </div>
 
-    <!-- PAGE 2: GO GO GAME (1-MIN BIG/SMALL + CHART) -->
+    <!-- PAGE 2: GO GO GAME -->
     <div id="pageGogo" class="hidden">
       <div class="card">
         <div class="flex justify-between items-center">
@@ -342,12 +287,8 @@
           <tbody id="gameHistoryBody"></tbody>
         </table>
       </div>
-      <div id="viewHistChart" class="card hidden">
-        <div id="chartRowsContainer"></div>
-      </div>
-      <div id="viewHistMy" class="card hidden">
-        <div id="myHistoryList"></div>
-      </div>
+      <div id="viewHistChart" class="card hidden"><div id="chartRowsContainer"></div></div>
+      <div id="viewHistMy" class="card hidden"><div id="myHistoryList"></div></div>
     </div>
 
     <!-- PAGE 3: ACCOUNT PAGE -->
@@ -386,8 +327,11 @@
         <div class="flex justify-between items-center" style="padding:10px 0; border-bottom:1px solid var(--border); cursor:pointer;" onclick="navigateTo('gameRules')">
           <span class="text-sm font-bold">📜 ဂိမ်းစည်းမျဉ်း</span><span>→</span>
         </div>
-        <div class="flex justify-between items-center" style="padding:10px 0; cursor:pointer;" onclick="navigateTo('financeHist')">
+        <div class="flex justify-between items-center" style="padding:10px 0; border-bottom:1px solid var(--border); cursor:pointer;" onclick="navigateTo('financeHist')">
           <span class="text-sm font-bold">💳 ငွေသွင်း / ငွေထုတ် မှတ်တမ်း</span><span>→</span>
+        </div>
+        <div class="flex justify-between items-center" style="padding:10px 0; cursor:pointer;" onclick="navigateTo('settings')">
+          <span class="text-sm font-bold">⚙️ Settings (Profile / Language / Password)</span><span>→</span>
         </div>
       </div>
     </div>
@@ -397,6 +341,16 @@
     <div id="pageFinanceHist" class="hidden">
       <div class="card"><div class="font-bold text-green" style="margin-bottom:6px;">📥 ငွေသွင်းမှတ်တမ်း</div><div id="depHistList" class="text-xs"></div></div>
       <div class="card"><div class="font-bold text-red" style="margin-bottom:6px;">📤 ငွေထုတ်မှတ်တမ်း</div><div id="wdHistList" class="text-xs"></div></div>
+    </div>
+    <div id="pageSettings" class="hidden">
+      <div class="card">
+        <div class="font-bold text-base text-gold" style="margin-bottom:10px;">⚙️ Account Settings</div>
+        <label class="text-xs text-muted">Profile အမည်</label>
+        <input id="setNickInp" type="text" class="input-field" />
+        <label class="text-xs text-muted">Language</label>
+        <select id="setLangSel" class="input-field"><option value="my">မြန်မာဘာသာ</option><option value="en">English</option></select>
+        <button class="btn btn-gold" style="width:100%;" onclick="saveSettings()">Save Settings</button>
+      </div>
     </div>
   </div>
 
@@ -408,11 +362,10 @@
   </div>
 </div>
 
-<!-- 3-CARD MODE SELECTION MODAL (VIDEO 0:01) -->
+<!-- 3-CARD MODE SELECTION MODAL -->
 <div id="modeSelectModal" class="mode-select-overlay hidden" onclick="if(event.target.id==='modeSelectModal')this.classList.add('hidden')">
   <div class="font-bold text-lg text-gold" style="margin-bottom:14px;">Select Arena Mode</div>
   <div class="mode-cards-3">
-    <!-- EASY 100 -->
     <div class="wz-mode-card">
       <div>
         <div class="wz-hex-badge" style="background:linear-gradient(180deg,#3b82f6,#1d4ed8);">∞</div>
@@ -423,7 +376,6 @@
       <button class="wz-card-play-btn" onclick="startMatchWithSync('Easy')">Play</button>
     </div>
 
-    <!-- NORMAL 500 -->
     <div class="wz-mode-card time-card">
       <div>
         <div class="wz-hex-badge" style="background:linear-gradient(180deg,#a855f7,#6d28d9);">💣</div>
@@ -434,7 +386,6 @@
       <button class="wz-card-play-btn" onclick="startMatchWithSync('Normal')">Play</button>
     </div>
 
-    <!-- HARD 1000 -->
     <div class="wz-mode-card hard-card">
       <div>
         <div class="wz-hex-badge" style="background:linear-gradient(180deg,#f59e0b,#b45309);">🧰</div>
@@ -448,53 +399,49 @@
   <button class="btn btn-dark" style="margin-top:16px;" onclick="document.getElementById('modeSelectModal').classList.add('hidden')">Cancel</button>
 </div>
 
-<!-- BLACK SYNCHRONIZING SCREEN (VIDEO 0:02 - 0:03) -->
+<!-- BLACK SYNCHRONIZING SCREEN -->
 <div id="syncScreen" class="sync-black-screen hidden">
   <div class="sync-cubes"><div></div><div></div><div></div><div></div></div>
   <div class="font-bold text-base">Synchronizing...</div>
   <div class="text-xs text-muted" style="margin-top:6px;" id="syncWaitSub">Finding players (3s - 10s)...</div>
 </div>
 
-<!-- FULLSCREEN WORMS ZONE 5D ARENA (VIDEO 0:04 - 0:11) -->
+<!-- FULLSCREEN WORMS ZONE 5D ARENA -->
 <div id="snakeArenaScreen" class="snake-arena-screen hidden">
   <canvas id="snakeCanvas"></canvas>
 
-  <!-- TOP LEFT: LEADERBOARD -->
   <div class="hud-leaderboard">
     <div class="font-bold" style="color:#e2e8f0; margin-bottom:3px;">Top players (in the arena: <span id="hudArenaCnt">20</span>)</div>
     <div id="hudLeaderboardRows"></div>
   </div>
 
-  <!-- TOP CENTER: TIMER & KILLS -->
   <div class="hud-top-center">
     <div class="flex gap-2">
       <div class="hud-pill">⏱️ <span id="hudMatchTimer">05:00</span></div>
       <div class="hud-pill">⚔️ <span id="hudKillsCnt">0</span></div>
     </div>
+    <div id="spawnShieldBanner" class="shield-banner">🛡️ Spawn Shield Active (3s)</div>
     <div id="killFeedBanner" class="kill-banner hidden">⚔️ Eliminated!</div>
   </div>
 
-  <!-- TOP RIGHT: COINS & MINIMAP -->
   <div class="hud-top-right">
     <div class="hud-coin-box">🪙 <span id="hudEarnedCoins">0</span></div>
     <canvas id="minimapCanvas" width="120" height="120"></canvas>
     <button class="btn btn-red" style="padding:4px 10px; font-size:11px; border-radius:12px;" onclick="exitSnakeMatchEarly()">Cashout & Exit</button>
   </div>
 
-  <!-- DYNAMIC TOUCH JOYSTICK -->
   <div id="joystickBase" class="touch-joystick-base">
     <div id="joystickKnob" class="touch-joystick-knob"></div>
   </div>
 
-  <!-- BOTTOM 3 POWERUPS (MAGNET, SPEED, ZOOM) -->
   <div class="hud-powerups">
     <div class="pu-btn" onclick="activatePowerup('magnet')">🧲<span class="pu-badge" id="puMagnetCnt">1</span></div>
-    <div class="pu-btn" onmousedown="setBoost(true)" onmouseup="setBoost(false)" ontouchstart="setBoost(true)" ontouchend="setBoost(false)">⏫<span class="pu-badge">2</span></div>
+    <div class="pu-btn" onmousedown="setBoost(true)" onmouseup="setBoost(false)" ontouchstart="setBoost(true)" ontouchend="setBoost(false)">⏫<span class="pu-badge">∞</span></div>
     <div class="pu-btn" onclick="activatePowerup('zoom')">🔍<span class="pu-badge" id="puZoomCnt">1</span></div>
   </div>
 </div>
 
-<!-- END MATCH SUMMARY OVERLAY (MATCHING VIDEO 0:12) -->
+<!-- END MATCH SUMMARY OVERLAY -->
 <div id="wzSummaryOverlay" class="wz-summary-overlay hidden">
   <div class="wz-summary-box">
     <div class="font-bold text-xl" id="sumTitleTxt">Arena Finished</div>
@@ -599,7 +546,7 @@ function showToast(m) { const t = document.getElementById("toastBox"); t.innerTe
 function copyText(txt, msg) { navigator.clipboard?.writeText(txt); showToast(msg); }
 
 function renderView(v) {
-  ["snake", "gogo", "account", "bonusHist", "gameRules", "financeHist"].forEach(p => {
+  ["snake", "gogo", "account", "bonusHist", "gameRules", "financeHist", "settings"].forEach(p => {
     const el = document.getElementById("page" + p.charAt(0).toUpperCase() + p.slice(1));
     if (el) el.classList.add("hidden");
     const nav = document.getElementById("nav-" + p);
@@ -630,7 +577,7 @@ function pickWormSkin(key, name, c1, c2, el) {
   el.classList.add("sel");
 }
 
-/* ================= WORMS ZONE 5D ENGINE (MATCHING VIDEO_1.MP4) ================= */
+/* ================= WORMS ZONE 5D ENGINE (FIXED SPAWN SHIELD & SAFE PEER TRAIL) ================= */
 const ARENA_RADIUS_INITIAL = 1800;
 const FOOD_ITEMS = [
   { icon: "🍎", val: 15 }, { icon: "🧀", val: 15 }, { icon: "🍔", val: 25 },
@@ -653,7 +600,6 @@ async function startMatchWithSync(mode) {
   state.balance = Number(d.balance);
   updateBalanceUI();
 
-  // Video 0:02 - 0:03 Black Synchronizing Screen (3s - 10s matchmaking)
   const syncScr = document.getElementById("syncScreen");
   syncScr.classList.remove("hidden");
   let wait = d.wait_sec || 4;
@@ -681,12 +627,16 @@ function runWormsZoneCanvas(matchInfo) {
   resize();
   window.addEventListener("resize", resize);
 
+  const px0 = Number(matchInfo.spawn_x || 0);
+  const py0 = Number(matchInfo.spawn_y || 0);
+
   const world = {
     matchId: matchInfo.match_id,
     mode: matchInfo.mode,
     duration: matchInfo.duration_sec || 300,
     timeLeft: matchInfo.duration_sec || 300,
     elapsed: 0,
+    spawnShieldSec: 3, // 3-second invulnerability on spawn so player NEVER dies instantly on entry
     zoneRadius: ARENA_RADIUS_INITIAL,
     kills: 0, earned: 0, hunterMode: false,
     magnetTimer: 0, zoomTimer: 0,
@@ -700,8 +650,8 @@ function runWormsZoneCanvas(matchInfo) {
   document.getElementById("hudEarnedCoins").innerText = "0";
   document.getElementById("puMagnetCnt").innerText = "1";
   document.getElementById("puZoomCnt").innerText = "1";
+  document.getElementById("spawnShieldBanner").classList.remove("hidden");
 
-  // Spawn Foods + Glowing Potions & Coins (Video 0:04 - 0:06)
   for (let i = 0; i < 260; i++) {
     const ang = Math.random() * Math.PI * 2;
     const dist = Math.random() * (ARENA_RADIUS_INITIAL - 80);
@@ -719,26 +669,31 @@ function runWormsZoneCanvas(matchInfo) {
     });
   }
 
-  function makeSnake(id, name, isPlayer, isInvincibleBot, c1, c2) {
-    const ang = Math.random() * Math.PI * 2;
-    const dist = Math.random() * 850;
-    const sx = isPlayer ? 0 : Math.cos(ang) * dist;
-    const sy = isPlayer ? 0 : Math.sin(ang) * dist;
+  function makeSnake(id, name, isPlayer, isInvincibleBot, c1, c2, customX = null, customY = null) {
+    let sx = customX, sy = customY;
+    if (sx === null || sy === null) {
+      // Ensure bots spawn at least 500px away from player spawn position
+      do {
+        const ang = Math.random() * Math.PI * 2;
+        const dist = 350 + Math.random() * 900;
+        sx = Math.cos(ang) * dist;
+        sy = Math.sin(ang) * dist;
+      } while (!isPlayer && Math.hypot(sx - px0, sy - py0) < 520);
+    }
     const pts = [];
     for (let i = 0; i < 24; i++) pts.push({ x: sx - i * 8, y: sy });
     return {
       id, name, isPlayer, isInvincibleBot, c1, c2,
-      angle: Math.random() * Math.PI * 2, targetAngle: 0,
+      angle: 0, targetAngle: 0,
       speed: 3.1, score: isInvincibleBot ? 18500 : 1200,
       radius: isInvincibleBot ? 17 : 14, pts, alive: true
     };
   }
 
-  const player = makeSnake(state.uid, `Player_${state.uid}`, true, false, state.wormSkin.c1, state.wormSkin.c2);
+  const player = makeSnake(state.uid, `Player_${state.uid}`, true, false, state.wormSkin.c1, state.wormSkin.c2, px0, py0);
   player.score = 15;
   world.snakes.push(player);
 
-  // 5 Invincible Admin Bots (Blue Striped & Royal Guard Worms like Video 0:08)
   for (let i = 0; i < 5; i++) {
     world.snakes.push(makeSnake(`ADMIN_BOT_${i}`, BOT_NAMES[i], false, true, "#38bdf8", "#bae6fd"));
   }
@@ -748,7 +703,6 @@ function runWormsZoneCanvas(matchInfo) {
     world.snakes.push(makeSnake(`BOT_${i}`, BOT_NAMES[(i + 5) % BOT_NAMES.length], false, false, s[0], s[1]));
   }
 
-  // Touch Joystick & Canvas Pointer Steering
   const joyBase = document.getElementById("joystickBase");
   const joyKnob = document.getElementById("joystickKnob");
   function handleJoy(cx, cy) {
@@ -768,7 +722,6 @@ function runWormsZoneCanvas(matchInfo) {
 
   snakeEngine = world;
 
-  // Multiplayer Peer Sync
   const mpSync = setInterval(async () => {
     if (!world.running) { clearInterval(mpSync); return; }
     try {
@@ -780,23 +733,31 @@ function runWormsZoneCanvas(matchInfo) {
       if (d.peers) {
         d.peers.forEach(p => {
           if (!world.realPeers[p.uid]) {
-            const ps = makeSnake(p.uid, p.name, false, false, "#facc15", "#fef08a");
+            const ps = makeSnake(p.uid, p.name, false, false, "#facc15", "#fef08a", p.x, p.y);
             world.realPeers[p.uid] = ps;
             world.snakes.push(ps);
           }
           const tp = world.realPeers[p.uid];
           tp.targetAngle = p.angle; tp.score = p.score;
-          tp.pts[0].x += (p.x - tp.pts[0].x) * 0.4; tp.pts[0].y += (p.y - tp.pts[0].y) * 0.4;
+          // Shift peer body segments smoothly instead of only moving pts[0]
+          const nx = tp.pts[0].x + (p.x - tp.pts[0].x) * 0.5;
+          const ny = tp.pts[0].y + (p.y - tp.pts[0].y) * 0.5;
+          tp.pts.unshift({ x: nx, y: ny });
+          if (tp.pts.length > 26) tp.pts.pop();
         });
       }
     } catch (e) {}
   }, 650);
 
-  // 1-Second Match Timer & Shrinking Zone
   const secTimer = setInterval(() => {
     if (!world.running) { clearInterval(secTimer); return; }
     world.timeLeft--;
     world.elapsed++;
+    if (world.spawnShieldSec > 0) {
+      world.spawnShieldSec--;
+      document.getElementById("spawnShieldBanner").innerText = `🛡️ Spawn Shield Active (${world.spawnShieldSec}s)`;
+      if (world.spawnShieldSec <= 0) document.getElementById("spawnShieldBanner").classList.add("hidden");
+    }
     if (world.magnetTimer > 0) world.magnetTimer--;
     if (world.zoomTimer > 0) world.zoomTimer--;
 
@@ -817,7 +778,7 @@ function runWormsZoneCanvas(matchInfo) {
 
   async function reportKill(victimName) {
     const kb = document.getElementById("killFeedBanner");
-    kb.innerText = `⚔️ Defeated ${victimName}!`;
+    kb.innerText = `⚔️ Defeated ${victimName}! (+70%)`;
     kb.classList.remove("hidden");
     clearTimeout(window._kbt);
     window._kbt = setTimeout(() => kb.classList.add("hidden"), 2000);
@@ -836,7 +797,6 @@ function runWormsZoneCanvas(matchInfo) {
     }
   }
 
-  // Video 0:11 Death Explosion with Crying Emoji 😭 before Summary Card
   function triggerDeathOrEnd(outcome, finalScore) {
     if (!world.running) return;
     if (outcome === "died") {
@@ -859,7 +819,6 @@ function runWormsZoneCanvas(matchInfo) {
     const d = await r.json();
     const pay = Number(d.payout || 0);
 
-    // Show Video 0:12 Summary Card
     document.getElementById("sumTitleTxt").innerText = pay > 0 ? "Victory!" : "Eliminated!";
     document.getElementById("sumScoreTxt").innerText = Math.floor(finalScore).toLocaleString();
     document.getElementById("sumCollectedTxt").innerText = `${pay.toLocaleString()} ကျပ်`;
@@ -907,11 +866,10 @@ function runWormsZoneCanvas(matchInfo) {
       while (s.pts.length > targetLen) s.pts.pop();
 
       if (Math.hypot(head.x, head.y) > world.zoneRadius) {
-        if (s.isPlayer) { triggerDeathOrEnd("died", s.score); return; }
+        if (s.isPlayer && world.spawnShieldSec <= 0) { triggerDeathOrEnd("died", s.score); return; }
         else if (!s.isInvincibleBot) s.pts = Array.from({ length: 22 }, (_, i) => ({ x: -i * 6, y: 0 }));
       }
 
-      // Eat Foods + Floating "+15" Text (Video 0:04 - 0:07)
       const eatDist = (s.isPlayer && world.magnetTimer > 0) ? 140 : (s.radius + 14);
       for (let i = world.foods.length - 1; i >= 0; i--) {
         const f = world.foods[i];
@@ -924,7 +882,6 @@ function runWormsZoneCanvas(matchInfo) {
         }
       }
 
-      // Eat Glowing Potions & Coins (+250)
       for (let i = world.powerItems.length - 1; i >= 0; i--) {
         const p = world.powerItems[i];
         if (Math.hypot(head.x - p.x, head.y - p.y) < eatDist + 6) {
@@ -940,12 +897,14 @@ function runWormsZoneCanvas(matchInfo) {
       }
     }
 
-    // Snake-to-Snake Collisions
+    // Snake-to-Snake Collisions (Respecting 3s Spawn Shield)
     for (const attacker of world.snakes) {
       if (!attacker.alive) continue;
+      if (attacker.isPlayer && world.spawnShieldSec > 0) continue; // Player is protected during spawn shield
       const aHead = attacker.pts[0];
       for (const victim of world.snakes) {
         if (attacker === victim || !victim.alive) continue;
+        if (victim.isPlayer && world.spawnShieldSec > 0) continue;
         for (let i = 4; i < victim.pts.length; i += 2) {
           const seg = victim.pts[i];
           if (Math.hypot(aHead.x - seg.x, aHead.y - seg.y) < (attacker.radius + victim.radius) * 0.78) {
@@ -960,9 +919,13 @@ function runWormsZoneCanvas(matchInfo) {
                 const pSeg = attacker.pts[k * 2] || aHead;
                 world.foods.push({ x: pSeg.x, y: pSeg.y, icon: "🍔", val: 25 });
               }
-              const ang = Math.random() * Math.PI * 2;
-              const rDist = Math.random() * (world.zoneRadius * 0.6);
-              attacker.pts = Array.from({ length: 22 }, (_, idx) => ({ x: Math.cos(ang) * rDist - idx * 6, y: Math.sin(ang) * rDist }));
+              let rx, ry;
+              do {
+                const ang = Math.random() * Math.PI * 2;
+                const rDist = 300 + Math.random() * (world.zoneRadius * 0.6);
+                rx = Math.cos(ang) * rDist; ry = Math.sin(ang) * rDist;
+              } while (Math.hypot(rx - player.pts[0].x, ry - player.pts[0].y) < 480);
+              attacker.pts = Array.from({ length: 22 }, (_, idx) => ({ x: rx - idx * 6, y: ry }));
               attacker.score = 500;
               break;
             }
@@ -971,7 +934,6 @@ function runWormsZoneCanvas(matchInfo) {
       }
     }
 
-    // === RENDER 5D WORMS ZONE ARENA ===
     const zoom = world.zoomTimer > 0 ? 0.66 : 0.96;
     const camX = player.pts[0].x;
     const camY = player.pts[0].y;
@@ -984,7 +946,6 @@ function runWormsZoneCanvas(matchInfo) {
     ctx.scale(zoom, zoom);
     ctx.translate(-camX, -camY);
 
-    // Polka-dot Dark Purple Arena Floor
     const gridStep = 64;
     const startX = Math.floor((camX - canvas.width / zoom) / gridStep) * gridStep;
     const endX = camX + canvas.width / zoom;
@@ -997,31 +958,25 @@ function runWormsZoneCanvas(matchInfo) {
       }
     }
 
-    // Shrinking Red Zone Border
     ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 10;
     ctx.beginPath(); ctx.arc(0, 0, world.zoneRadius, 0, Math.PI * 2); ctx.stroke();
 
-    // Render Foods
     ctx.font = "22px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
     for (const f of world.foods) {
       if (Math.abs(f.x - camX) < 900 && Math.abs(f.y - camY) < 900) ctx.fillText(f.icon, f.x, f.y);
     }
 
-    // Render Glowing Potions & Coins (Video 0:04 - 0:06)
     for (const p of world.powerItems) {
       if (Math.abs(p.x - camX) < 900 && Math.abs(p.y - camY) < 900) {
         ctx.save();
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, 24, 0, Math.PI * 2);
+        ctx.beginPath(); ctx.arc(p.x, p.y, 24, 0, Math.PI * 2);
         ctx.fillStyle = p.type === "potion" ? "rgba(168, 85, 247, 0.35)" : "rgba(251, 191, 36, 0.35)";
         ctx.fill();
-        ctx.font = "28px sans-serif";
-        ctx.fillText(p.icon, p.x, p.y);
+        ctx.font = "28px sans-serif"; ctx.fillText(p.icon, p.x, p.y);
         ctx.restore();
       }
     }
 
-    // Render 3D Shaded Snakes (Video 0:08 - 0:10)
     for (const s of world.snakes) {
       if (!s.alive) continue;
       for (let i = s.pts.length - 1; i >= 0; i--) {
@@ -1029,7 +984,6 @@ function runWormsZoneCanvas(matchInfo) {
         ctx.fillStyle = i % 3 === 0 ? s.c2 : s.c1;
         ctx.beginPath(); ctx.arc(pt.x, pt.y, s.radius, 0, Math.PI * 2); ctx.fill();
       }
-      // Cartoon Eyes & Mouth
       const h = s.pts[0];
       ctx.save(); ctx.translate(h.x, h.y); ctx.rotate(s.angle);
       ctx.fillStyle = "#ef4444"; ctx.beginPath(); ctx.arc(9, 0, 5, 0, Math.PI * 2); ctx.fill();
@@ -1037,10 +991,20 @@ function runWormsZoneCanvas(matchInfo) {
       ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(6.8, -5.5, 2.3, 0, Math.PI * 2); ctx.arc(6.8, 5.5, 2.3, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
 
+      // Golden Spawn Shield Bubble around Player
+      if (s.isPlayer && world.spawnShieldSec > 0) {
+        ctx.save();
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 3;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.arc(h.x, h.y, 34, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
       if (s.isInvincibleBot) { ctx.font = "16px sans-serif"; ctx.fillText("👑", h.x, h.y - 24); }
     }
 
-    // Orange Directional Arrow in front of Player (Video 0:05)
     if (player.alive) {
       const ph = player.pts[0];
       ctx.save();
@@ -1051,25 +1015,20 @@ function runWormsZoneCanvas(matchInfo) {
       ctx.restore();
     }
 
-    // Render Death Explosions + 😭 Emoji (Video 0:11)
     for (let i = world.deathBursts.length - 1; i >= 0; i--) {
       const db = world.deathBursts[i];
       db.timer--;
       ctx.font = "18px sans-serif";
       db.pts.forEach((p, idx) => { if (idx % 2 === 0) ctx.fillText("🪙", p.x, p.y); });
-      ctx.font = "36px sans-serif";
-      ctx.fillText("😭", db.x, db.y - 18);
+      ctx.font = "36px sans-serif"; ctx.fillText("😭", db.x, db.y - 18);
       if (db.timer <= 0) world.deathBursts.splice(i, 1);
     }
 
-    // Render Floating "+15", "+250" Texts (Video 0:04 - 0:07)
     for (let i = world.floatingTexts.length - 1; i >= 0; i--) {
       const ft = world.floatingTexts[i];
       ft.y -= 1.1; ft.alpha -= 0.025;
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, ft.alpha);
-      ctx.font = "900 18px sans-serif";
-      ctx.fillStyle = "#fde047";
+      ctx.save(); ctx.globalAlpha = Math.max(0, ft.alpha);
+      ctx.font = "900 18px sans-serif"; ctx.fillStyle = "#fde047";
       ctx.fillText(ft.txt, ft.x, ft.y);
       ctx.restore();
       if (ft.alpha <= 0) world.floatingTexts.splice(i, 1);
@@ -1077,7 +1036,6 @@ function runWormsZoneCanvas(matchInfo) {
 
     ctx.restore();
 
-    // Minimap
     mmCtx.clearRect(0, 0, 120, 120);
     mmCtx.strokeStyle = "rgba(239, 68, 68, 0.85)"; mmCtx.lineWidth = 2;
     const mmScale = 52 / ARENA_RADIUS_INITIAL;
@@ -1106,7 +1064,7 @@ function activatePowerup(type) {
 function setBoost(val) { if (snakeEngine) snakeEngine.boosting = val; }
 function exitSnakeMatchEarly() { if (snakeEngine && snakeEngine.exitEarly) snakeEngine.exitEarly(); }
 
-/* === GO GO, BONUS & ACCOUNT LOGIC === */
+/* === GO GO, BONUS & ACCOUNT === */
 function getBallClass(n) { return n === 0 ? "ball-0" : (n === 5 ? "ball-5" : (n % 2 === 1 ? "ball-green" : "ball-red")); }
 function renderCasinoBalls() {
   const g = document.getElementById("casinoBallsGrid"); g.innerHTML = "";
@@ -1219,6 +1177,10 @@ async function syncWithBackend(manual) {
     document.getElementById("accTgUsername").innerText = u.tg_username || "-";
     document.getElementById("accBindBadge").innerText = state.boundPayment.locked ? "🔒 Bound →" : "Not Bound →";
     document.getElementById("chestStatusTxt").innerText = u.checkedInToday ? "Claimed" : "Ready";
+    if (document.activeElement?.id !== "setNickInp") {
+      document.getElementById("setNickInp").value = u.nickname || "";
+      document.getElementById("setLangSel").value = u.language || "my";
+    }
 
     document.getElementById("snakeHistoryList").innerHTML = (u.snakeMatches || []).map(m => `
       <div class="flex justify-between items-center" style="padding:7px 0; border-bottom:1px solid var(--border);">
@@ -1303,6 +1265,14 @@ async function submitFinance() {
   document.getElementById("financeModal").classList.add("hidden");
   showToast("✓ တင်သွင်းပြီးပါပြီ!");
   syncWithBackend(false);
+}
+
+async function saveSettings() {
+  await fetch("/api/update_settings", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ uid: state.uid, nickname: document.getElementById("setNickInp").value, language: document.getElementById("setLangSel").value })
+  });
+  showToast("✓ Saved"); syncWithBackend(false);
 }
 
 function switchAuthMode(m) {
