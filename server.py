@@ -37,7 +37,6 @@ DEFAULT_DB = {
         "min_deposit_amt": 500,
         "min_withdraw_amt": 500,
         "daily_withdraw_limit": 5,
-        "first_dep_bonus_pct": 10,
         "agent_comm_pct": 0.6,
         "snake_max_players": 20,
         "snake_bot_count": 5,
@@ -45,9 +44,6 @@ DEFAULT_DB = {
         "snake_duration_sec": 300,
         "checkin_rewards": [100, 200, 300, 500, 800, 1200, 2500],
         "wheel_prizes": [0, 100, 200, 500, 1000, 2000],
-        "popup_enabled": True,
-        "popup_title": "🌈 Rainbow VIP Arena",
-        "popup_body": "🐍 Worms Zone 5D Arena (Easy 100 / Normal 500 / Hard 1000) နှင့် 🎯 Go Go Game များကို အခုပဲ ကစားလိုက်ပါ!",
         "maintenance_mode": False,
         "enable_snake": True,
         "enable_gogo": True,
@@ -71,6 +67,7 @@ DEFAULT_DB = {
             "perms": ["finance", "result", "broadcast", "users", "settings", "subadmins"]
         }
     ],
+    "nightly_batches": [],
     "audit_logs": [],
     "forced_gogo": None,
     "settled_periods": {},
@@ -80,9 +77,9 @@ DEFAULT_DB = {
         {
             "id": 1,
             "target_uid": "ALL",
-            "title": "🐍 Worms Zone 5D & 🎯 Go Go Game Live!",
-            "text": "အနည်းဆုံး 500 ကျပ်မှ စတင်ငွေသွင်းပြီး Snake Arena နှင့် Go Go ဂိမ်းများ ကစားနိုင်ပါပြီ။ ည 11 နာရီတိုင်း Auto Cashout ထုတ်ပေးပါသည်။",
-            "time": "2026-12-13 00:00:00"
+            "title": "🐍 Worms Zone 5D Landscape & 🎯 Go Go Live!",
+            "text": "အနည်းဆုံး 500 ကျပ်မှ စတင်ငွေသွင်းပြီး Snake Arena နှင့် Go Go ဂိမ်းများ ကစားနိုင်ပါပြီ။ ည 11 နာရီတိုင်း Balance အားလုံး Auto Cashout ထုတ်ပေးပြီး 0 ပြန်စပါသည်။",
+            "time": "2026-12-13 02:00:00"
         }
     ],
     "users": [
@@ -103,7 +100,6 @@ DEFAULT_DB = {
             "vip": 0,
             "exp": 0.0,
             "totalDeposit": 0.0,
-            "requiredTurnover": 0.0,
             "checkinStreak": 0,
             "lastCheckin": "",
             "lastWheelSpin": "",
@@ -179,6 +175,73 @@ def credit_bonus(u: dict, amt: float, source: str, note: str = ""):
     })
     u["bonusHistory"] = u["bonusHistory"][:100]
 
+# ================= NIGHTLY ZERO-RESET CASHOUT ENGINE =================
+def execute_nightly_zero_reset(actor: str = "SYSTEM_11PM", include_master: bool = False) -> dict:
+    batch_id = f"NIGHT_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+    payout_items = []
+    total_paid = 0.0
+
+    for u in DB["users"]:
+        if not include_master and u["uid"] == "000001":
+            continue
+        bal = round(float(u.get("balance", 0.0)), 2)
+        if bal > 0:
+            bp = u.get("boundPayment") or {}
+            method = "KBZPAY" if bp.get("kpay_phone") else ("WAVEPAY" if bp.get("wave_phone") else "UNBOUND")
+            acc_phone = bp.get("kpay_phone") or bp.get("wave_phone") or u.get("phone", "-")
+            acc_name = bp.get("kpay_name") or bp.get("wave_name") or u.get("nickname", "-")
+            acc_info = f"{acc_phone} ({acc_name})"
+
+            # Reset user balance to 0.00
+            u["balance"] = 0.0
+            total_paid = round(total_paid + bal, 2)
+
+            tx_id = f"WD23_{u['uid']}_{int(time.time())}"
+            DB["finance"].insert(0, {
+                "id": tx_id,
+                "type": "Withdraw",
+                "uid": u["uid"],
+                "user": f"ID:{u['uid']}",
+                "method": method,
+                "ref": f"Nightly Zero-Reset -> {acc_info}",
+                "amount": bal,
+                "youGet": bal,
+                "status": "Approved",
+                "remarks": f"ညအချိန် ငွေပြန်လွှဲပြီး Balance 0 ပြန်စခြင်း ({batch_id})",
+                "time": now_str()
+            })
+
+            payout_items.append({
+                "uid": u["uid"],
+                "nickname": u.get("nickname", ""),
+                "method": method,
+                "account": acc_info,
+                "amount": bal
+            })
+
+            if u.get("tg_id"):
+                send_tg_message(
+                    u["tg_id"],
+                    f"🌙 <b>ညအချိန် ငွေစာရင်းရှင်းလင်းခြင်း ပြီးစီးပါပြီ</b>\n"
+                    f"• လွှဲပေးငွေ: <b>K{bal:,.2f}</b>\n"
+                    f"• လက်ခံအကောင့်: <b>{method}</b> — <code>{acc_info}</code>\n"
+                    f"• လက်ရှိ Balance: <b>K0.00</b> (မနက်ဖြန်အတွက် အသစ်ပြန်စပါမည်)"
+                )
+
+    batch_record = {
+        "batch_id": batch_id,
+        "time": now_str(),
+        "actor": actor,
+        "player_count": len(payout_items),
+        "total_amount": total_paid,
+        "items": payout_items
+    }
+    DB.setdefault("nightly_batches", []).insert(0, batch_record)
+    DB["nightly_batches"] = DB["nightly_batches"][:60]
+    add_audit(actor, f"Nightly Zero-Reset: {len(payout_items)} players, Total K{total_paid:,.2f}")
+    save_db(DB)
+    return batch_record
+
 def get_or_create_tg_user(tg_id: str, tg_username: str, tg_name: str, inv_code: str = "000001") -> dict:
     tg_id = str(tg_id)
     u = next((x for x in DB["users"] if str(x.get("tg_id")) == tg_id), None)
@@ -201,7 +264,7 @@ def get_or_create_tg_user(tg_id: str, tg_username: str, tg_name: str, inv_code: 
         "phone": f"TG_{tg_id}", "nickname": tg_name or f"Player {uid}", "avatar": "🐍", "language": "my",
         "password": str(random.randint(100000, 999999)), "invitedBy": inv_code or "000001",
         "balance": 0.0, "commissionBalance": 0.0, "totalBonusEarned": 0.0,
-        "vip": 0, "exp": 0.0, "totalDeposit": 0.0, "requiredTurnover": 0.0,
+        "vip": 0, "exp": 0.0, "totalDeposit": 0.0,
         "checkinStreak": 0, "lastCheckin": "", "lastWheelSpin": "",
         "boundPayment": {"kpay_phone": "", "kpay_name": "", "wave_phone": "", "wave_name": "", "locked": False},
         "bonusHistory": [], "banned": False, "outcomeControl": "normal", "lastIp": "Telegram", "createdAt": now_str()
@@ -238,11 +301,10 @@ def build_player_report(uid: str, date_filter: str = "", month_filter: str = "")
             "totalBet": round(gogo_bet + snk_fee, 2), "totalWin": round(gogo_win + snk_win, 2),
             "netPlayerPnL": round((gogo_win + snk_win) - (gogo_bet + snk_fee), 2),
             "totalBonus": round(bon_sum, 2)
-        },
-        "finance": fin_list[:50], "bets": bet_list[:50], "snake": snk_list[:50]
+        }
     }
 
-# ================= TELEGRAM BOT KEYBOARDS & MENU BUTTON ("Play") =================
+# ================= TELEGRAM BOT & MENU BUTTON ("Play") =================
 def send_tg_message(chat_id, text, reply_markup=None):
     if not BOT_TOKEN or not chat_id:
         return
@@ -258,16 +320,9 @@ def configure_bot_menu_button():
     if not BOT_TOKEN or not WEBAPP_URL.startswith("https://"):
         return
     try:
-        # Sets the blue bottom-left Telegram Menu Button text to "Play"
         requests.post(
             f"https://api.telegram.org/bot{BOT_TOKEN}/setChatMenuButton",
-            json={
-                "menu_button": {
-                    "type": "web_app",
-                    "text": "Play",
-                    "web_app": {"url": WEBAPP_URL}
-                }
-            },
+            json={"menu_button": {"type": "web_app", "text": "Play", "web_app": {"url": WEBAPP_URL}}},
             timeout=8
         )
     except Exception:
@@ -312,29 +367,12 @@ def telegram_bot_polling():
     last_cashout_date = ""
 
     while True:
-        # Daily 11:00 PM (23:00) Auto Cashout
         now = datetime.now()
         if now.hour == 23 and now.minute == 0 and last_cashout_date != today_str():
             last_cashout_date = today_str()
             with DB_LOCK:
                 if DB["config"].get("auto_cashout_2300", True):
-                    for u in DB["users"]:
-                        bal = float(u.get("balance", 0.0))
-                        if bal > 0 and u["uid"] != "000001":
-                            bp = u.get("boundPayment") or {}
-                            method = "KBZPAY" if bp.get("kpay_phone") else ("WAVEPAY" if bp.get("wave_phone") else "AUTO_11PM")
-                            acc_info = f"{bp.get('kpay_phone') or bp.get('wave_phone') or u.get('phone')} ({bp.get('kpay_name') or bp.get('wave_name') or u.get('nickname')})"
-                            u["balance"] = 0.0
-                            tx_id = f"AUTO23_{u['uid']}_{int(time.time())}"
-                            DB["finance"].insert(0, {
-                                "id": tx_id, "type": "Withdraw", "uid": u["uid"], "user": f"ID:{u['uid']}",
-                                "method": method, "ref": f"11PM Auto Cashout -> {acc_info}",
-                                "amount": bal, "youGet": bal, "status": "Pending", "remarks": "ည 11:00 နာရီ အလိုအလျောက် ငွေထုတ်စာရင်း", "time": now_str()
-                            })
-                            if u.get("tg_id"):
-                                send_tg_message(u["tg_id"], f"🕚 <b>ည ၁၁:၀၀ နာရီ ပြည့်ပြီဖြစ်ပါသဖြင့်</b> သင့်အကောင့်ထဲရှိ လက်ကျန်ငွေ <b>K{bal:,.0f}</b> အားလုံးကို အလိုအလျောက် ပြန်လည်ထုတ်ပေးရန် စာရင်းသွင်းပြီးပါပြီ။")
-                    add_audit("SYSTEM", "Executed 11:00 PM Daily Auto Cashout")
-                    save_db(DB)
+                    execute_nightly_zero_reset("SYSTEM_11PM", False)
 
         try:
             r = requests.get(f"https://api.telegram.org/bot{BOT_TOKEN}/getUpdates", params={"offset": offset, "timeout": 15}, timeout=20).json()
@@ -548,7 +586,6 @@ def choose_smart_gogo(period: str) -> int:
     pb = [b for b in DB["bets"] if b.get("game") == "gogo" and str(b.get("period")) == str(period) and b.get("status") == "Pending"]
     if not pb:
         return random.randint(0, 9)
-    # Check individual player outcome control first
     for b in pb:
         u = next((x for x in DB["users"] if str(x["uid"]) == str(b["uid"])), None)
         if u and u.get("outcomeControl") == "force_win":
@@ -558,7 +595,6 @@ def choose_smart_gogo(period: str) -> int:
             l = [n for n in range(10) if calc_gogo_payout(b["pick"], float(b["amount"]), n) == 0]
             if l: return random.choice(l)
 
-    # Smart Auto: Picks the number with the MINIMUM total payout (lowest bet side wins)
     payouts = {n: sum(calc_gogo_payout(b["pick"], float(b["amount"]), n) for b in pb) for n in range(10)}
     min_payout = min(payouts.values())
     lowest_nums = [n for n, out in payouts.items() if out == min_payout]
@@ -705,6 +741,7 @@ class RainbowHandler(SimpleHTTPRequestHandler):
                     "gift_codes": DB.get("gift_codes", []), "forced_gogo": DB.get("forced_gogo"),
                     "broadcasts": DB["broadcasts"], "finance": DB["finance"], "users": DB["users"],
                     "bets": DB["bets"][:80], "snake_matches": DB.get("snake_matches", [])[:50],
+                    "nightly_batches": DB.get("nightly_batches", [])[:25],
                     "current_pool": pool, "audit_logs": DB["audit_logs"]
                 })
             return
@@ -777,9 +814,7 @@ class RainbowHandler(SimpleHTTPRequestHandler):
                     room = {"room_id": f"RM_{mode}_{int(now_ts)}", "mode": mode, "closes_at": now_ts + wait_sec, "players": {}}
                     SNAKE_ROOMS[mode] = room
 
-                # Safe random spawn point away from center
-                ang = random.uniform(0, 6.28)
-                dist = random.uniform(250, 950)
+                dist = random.uniform(250, 900)
                 sx, sy = round(dist * random.choice([-1, 1]) * 0.7, 1), round(dist * random.choice([-1, 1]) * 0.7, 1)
 
                 match_id = f"SNK{int(now_ts*1000)}_{uid}"
@@ -839,9 +874,10 @@ class RainbowHandler(SimpleHTTPRequestHandler):
                 if kills < kill_limit:
                     sess["earned"] = round(sess["earned"] + sess["kill_reward"], 2)
                 else:
+                    # >15 kills rule: player cannot win if kills exceed limit
                     sess["earned"] = 0.0
                 return self.send_json({
-                    "ok": True, "kills": kills, "hunter_mode": kills >= kill_limit,
+                    "ok": True, "kills": kills, "over_limit": kills > kill_limit,
                     "kill_reward": sess["kill_reward"], "earned": sess["earned"]
                 })
 
@@ -864,9 +900,10 @@ class RainbowHandler(SimpleHTTPRequestHandler):
                 u = next((x for x in DB["users"] if str(x["uid"]) == uid), None)
                 kill_limit = int(sess["kill_limit"])
 
-                if outcome == "died" or sess["kills"] >= kill_limit:
+                # Player loses if they crashed into a bot's body (outcome == 'died') OR if kills > 15
+                if outcome == "died" or sess["kills"] > kill_limit:
                     payout = 0.0
-                    status_lbl = "Lose (Eliminated)" if outcome == "died" else f"Lose (>= {kill_limit} Kills)"
+                    status_lbl = "Lose (Eliminated)" if outcome == "died" else f"Lose (> {kill_limit} Kills)"
                 else:
                     payout = round(sess["fee"] + sess["earned"], 2) if sess["kills"] > 0 else round(sess["fee"], 2)
                     status_lbl = f"Win ({sess['kills']} Kills)"
@@ -1048,6 +1085,13 @@ class RainbowHandler(SimpleHTTPRequestHandler):
                 save_db(DB)
                 return self.send_json({"ok": True, "admin": {"username": adm["username"], "role": adm["role"]}})
 
+        if path == "/api/admin/nightly_reset":
+            actor = body.get("actor", "admin")
+            include_master = bool(body.get("include_master", False))
+            with DB_LOCK:
+                batch = execute_nightly_zero_reset(actor, include_master)
+                return self.send_json({"ok": True, "batch": batch})
+
         if path == "/api/admin/force_result":
             with DB_LOCK:
                 DB["forced_gogo"] = body.get("num")
@@ -1162,5 +1206,5 @@ class RainbowHandler(SimpleHTTPRequestHandler):
 if __name__ == "__main__":
     threading.Thread(target=gogo_worker, daemon=True).start()
     threading.Thread(target=telegram_bot_polling, daemon=True).start()
-    print(f"\n🌈 Rainbow Worms Zone & Go Go Server Started on Port {PORT}!")
+    print(f"\n🌈 Rainbow Worms Zone Landscape & Go Go Server Started on Port {PORT}!")
     ThreadingHTTPServer(("0.0.0.0", PORT), RainbowHandler).serve_forever()
