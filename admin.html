@@ -3,18 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rainbow Arena - Master Admin</title>
+  <title>Rainbow Worms Zone - Master Admin</title>
   <style>
     :root { --bg: #07080c; --card: #161924; --card2: #202433; --border: #2c3144; --text: #f3f4f6; --muted: #9ca3af; --gold: #f5b027; --green: #16a34a; --red: #dc2626; --blue: #2563eb; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
     body { background: var(--bg); color: var(--text); padding-bottom: 40px; }
     .hidden { display: none !important; }
     .flex { display: flex; } .justify-between { justify-content: space-between; } .items-center { align-items: center; } .gap-2 { gap: 8px; }
-    .container { max-width: 1140px; margin: 0 auto; padding: 0 14px; }
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 14px; }
     .header { background: #12151f; border-bottom: 1px solid var(--border); padding: 12px 16px; position: sticky; top: 0; z-index: 50; }
     .tabs { display: flex; gap: 8px; overflow-x: auto; padding: 12px 0; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
     .tab { background: var(--card); border: 1px solid var(--border); color: var(--muted); padding: 9px 14px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
     .tab.active { background: var(--gold); color: #111; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
     .btn { border: none; border-radius: 8px; padding: 8px 12px; font-weight: 700; font-size: 12px; cursor: pointer; color: #fff; }
     .btn-gold { background: var(--gold); color: #111; } .btn-green { background: var(--green); } .btn-red { background: var(--red); } .btn-blue { background: var(--blue); } .btn-dark { background: var(--card2); border: 1px solid var(--border); }
@@ -25,6 +27,7 @@
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
     th { background: #222636; color: var(--gold); padding: 9px 6px; text-align: left; }
     td { padding: 9px 6px; border-bottom: 1px solid var(--border); }
+    .table-wrap { overflow-x: auto; }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.88); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 150; }
     .modal-box { width: 100%; max-width: 680px; background: var(--card); border: 1px solid var(--gold); border-radius: 14px; padding: 18px; max-height: 90vh; overflow-y: auto; }
     .toast { position: fixed; bottom: 20px; right: 20px; background: #181b26; border: 1px solid var(--gold); padding: 10px 16px; border-radius: 10px; font-size: 12px; font-weight: 700; z-index: 200; }
@@ -32,7 +35,7 @@
 </head>
 <body>
 <div id="loginBox" style="max-width:360px; margin:80px auto; padding:20px;" class="card">
-  <h2 style="text-align:center; color:var(--gold); margin-bottom:14px;">🌈 Admin Login</h2>
+  <h2 style="text-align:center; color:var(--gold); margin-bottom:14px;">🌈 Master Admin Login</h2>
   <input id="admU" type="text" placeholder="Username" />
   <input id="admP" type="password" placeholder="Password" />
   <button class="btn btn-gold" style="width:100%; padding:11px;" onclick="doLogin()">Login</button>
@@ -41,8 +44,11 @@
 <div id="app" class="hidden">
   <div class="header">
     <div class="container flex justify-between items-center" style="padding:0;">
-      <strong style="color:var(--gold);">🐍🌈 Rainbow Arena • MASTER ADMIN</strong>
-      <button class="btn btn-red" onclick="location.reload()">Logout</button>
+      <strong style="color:var(--gold);">🐍🌈 Worms Zone & Go Go • MASTER ADMIN</strong>
+      <div class="flex gap-2">
+        <button class="btn btn-dark" onclick="syncAdmin(true)">🔄 Sync</button>
+        <button class="btn btn-red" onclick="location.reload()">Logout</button>
+      </div>
     </div>
   </div>
 
@@ -52,47 +58,85 @@
       <div id="t-fin" class="tab" onclick="swTab('fin')">💰 Finance (<span id="pCnt">0</span>)</div>
       <div id="t-users" class="tab" onclick="swTab('users')">👥 Players & Daily/Monthly Audit</div>
       <div id="t-gift" class="tab" onclick="swTab('gift')">🧧 Gift Codes & Bank Accounts</div>
+      <div id="t-bc" class="tab" onclick="swTab('bc')">📣 Broadcasts</div>
       <div id="t-rules" class="tab" onclick="swTab('rules')">📜 ဂိမ်းစည်းမျဉ်း & Settings</div>
     </div>
 
+    <div class="stats-grid">
+      <div class="stat-card"><small style="color:var(--muted);">Approved Deposit</small><div style="font-size:18px;font-weight:800;color:#22c55e;margin-top:4px;" id="kpiDep">K0</div></div>
+      <div class="stat-card"><small style="color:var(--muted);">Approved Withdraw</small><div style="font-size:18px;font-weight:800;color:#ef4444;margin-top:4px;" id="kpiWd">K0</div></div>
+      <div class="stat-card"><small style="color:var(--muted);">Net House Profit</small><div style="font-size:18px;font-weight:800;color:var(--gold);margin-top:4px;" id="kpiProf">K0</div></div>
+      <div class="stat-card"><small style="color:var(--muted);">Total Players</small><div style="font-size:18px;font-weight:800;margin-top:4px;" id="kpiUsr">0</div></div>
+    </div>
+
+    <!-- TAB 1: GAMES CONTROL -->
     <div id="v-games">
       <div class="card">
-        <div class="flex justify-between items-center">
+        <div class="flex justify-between items-center" style="margin-bottom:8px;">
           <strong style="color:var(--gold);">🎯 Go Go Round: <span id="pId">-</span> (<span id="pRem">00</span>s)</strong>
-          <button class="btn btn-dark" onclick="forceGogo(null)">Smart Auto</button>
+          <button class="btn btn-dark" onclick="forceGogo(null)">Smart Auto (Lowest Bet Wins)</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center;font-size:12px;">
+          <div style="background:var(--card2);padding:8px;border-radius:8px;">BIG<br><b id="pBig">0</b></div>
+          <div style="background:var(--card2);padding:8px;border-radius:8px;">SMALL<br><b id="pSmall">0</b></div>
+          <div style="background:var(--card2);padding:8px;border-radius:8px;">GREEN<br><b id="pGreen">0</b></div>
+          <div style="background:var(--card2);padding:8px;border-radius:8px;">RED<br><b id="pRed">0</b></div>
+          <div style="background:var(--card2);padding:8px;border-radius:8px;">VIOLET<br><b id="pViolet">0</b></div>
         </div>
         <div class="num-grid" id="numGrid"></div>
       </div>
 
       <div class="card">
-        <strong style="color:var(--gold);">🐍 Snake Arena Matches (70% Player / 30% House • 5 Invincible Bots • >=15 Kills Auto-Lose)</strong>
-        <table style="margin-top:8px;">
-          <thead><tr><th>Time</th><th>Match ID</th><th>Player ID</th><th>Mode</th><th>Fee</th><th>Kills</th><th>Payout</th><th>Status</th></tr></thead>
-          <tbody id="snakeBody"></tbody>
-        </table>
+        <strong style="color:var(--gold);">🐍 Snake Arena Matches (70% Kill Reward / 30% House • 5 Invincible Bots • >=15 Kills Auto-Lose)</strong>
+        <div class="table-wrap" style="margin-top:8px;">
+          <table>
+            <thead><tr><th>Time</th><th>Match ID</th><th>Player ID</th><th>Mode</th><th>Fee</th><th>Kills</th><th>Payout</th><th>Status</th></tr></thead>
+            <tbody id="snakeBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <strong style="color:var(--gold);">🎲 Live Go Go Bets</strong>
+        <div class="table-wrap" style="margin-top:8px;">
+          <table>
+            <thead><tr><th>Time</th><th>User ID</th><th>Round</th><th>Pick</th><th>Bet</th><th>Payout</th><th>Status</th></tr></thead>
+            <tbody id="betsBody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
 
+    <!-- TAB 2: FINANCE -->
     <div id="v-fin" class="hidden">
       <div class="card">
         <strong style="color:var(--gold);">💰 Deposit & Withdraw Requests (Includes 11:00 PM Auto-Cashouts)</strong>
-        <table style="margin-top:8px;">
-          <thead><tr><th>Order</th><th>Type</th><th>User ID</th><th>Method / Info</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead>
-          <tbody id="finBody"></tbody>
-        </table>
+        <div class="table-wrap" style="margin-top:8px;">
+          <table>
+            <thead><tr><th>Order</th><th>Type</th><th>User ID</th><th>Method / Info</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="finBody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
 
+    <!-- TAB 3: USERS & AUDIT -->
     <div id="v-users" class="hidden">
       <div class="card">
-        <strong style="color:var(--gold);">👥 Players List & Daily/Monthly Audit</strong>
-        <table style="margin-top:8px;">
-          <thead><tr><th>ID</th><th>Telegram</th><th>Balance</th><th>Bound Payment</th><th>Actions</th></tr></thead>
-          <tbody id="usersBody"></tbody>
-        </table>
+        <div class="flex justify-between items-center" style="margin-bottom:8px;">
+          <strong style="color:var(--gold);">👥 Players List & Daily/Monthly Audit</strong>
+          <input id="uSearch" type="text" style="width:220px;margin:0;" placeholder="Search ID / Name..." onkeyup="renderUsers()" />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Telegram</th><th>Balance</th><th>Bound Payment</th><th>Mode</th><th>Actions</th></tr></thead>
+            <tbody id="usersBody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
 
+    <!-- TAB 4: GIFT CODES & BANK -->
     <div id="v-gift" class="hidden">
       <div class="card">
         <strong style="color:var(--gold);">🧧 Gift Code ထုတ်လုပ်ရန် (Fixed / Split Total Pool)</strong>
@@ -118,6 +162,18 @@
       </div>
     </div>
 
+    <!-- TAB 5: BROADCASTS -->
+    <div id="v-bc" class="hidden">
+      <div class="card">
+        <strong style="color:var(--gold);">📣 Send Announcement / Broadcast</strong>
+        <input id="bcT" placeholder="Title" />
+        <textarea id="bcTxt" rows="3" placeholder="Message"></textarea>
+        <button class="btn btn-blue" onclick="sendBc()">Send Broadcast</button>
+        <div id="bcList" style="margin-top:12px;"></div>
+      </div>
+    </div>
+
+    <!-- TAB 6: RULES & SETTINGS -->
     <div id="v-rules" class="hidden">
       <div class="card">
         <strong style="color:var(--gold);">📜 ဂိမ်းစည်းမျဉ်း ပြင်ဆင်ရန်</strong>
@@ -135,7 +191,7 @@
   </div>
 </div>
 
-<!-- PLAYER DAILY / MONTHLY AUDIT REPORT MODAL -->
+<!-- PLAYER DAILY / MONTHLY AUDIT MODAL -->
 <div id="playerReportModal" class="modal-backdrop hidden" onclick="if(event.target.id==='playerReportModal')this.classList.add('hidden')">
   <div class="modal-box">
     <div class="flex justify-between items-center" style="margin-bottom:10px;">
@@ -169,7 +225,7 @@ async function doLogin() {
 }
 
 function swTab(t) {
-  ["games", "fin", "users", "gift", "rules"].forEach(x => {
+  ["games", "fin", "users", "gift", "bc", "rules"].forEach(x => {
     document.getElementById("v-" + x).classList.add("hidden");
     document.getElementById("t-" + x).classList.remove("active");
   });
@@ -181,8 +237,21 @@ async function syncAdmin(fill) {
   const r = await fetch("/api/admin/state");
   D = await r.json();
   const c = D.config || {}, p = D.current_pool || {};
+
+  const depT = (D.finance || []).filter(x => x.type === "Deposit" && x.status === "Approved").reduce((s, x) => s + Number(x.amount), 0);
+  const wdT = (D.finance || []).filter(x => x.type === "Withdraw" && x.status === "Approved").reduce((s, x) => s + Number(x.amount), 0);
+  document.getElementById("kpiDep").innerText = "K" + depT.toLocaleString();
+  document.getElementById("kpiWd").innerText = "K" + wdT.toLocaleString();
+  document.getElementById("kpiProf").innerText = "K" + (depT - wdT).toLocaleString();
+  document.getElementById("kpiUsr").innerText = (D.users || []).length;
+
   document.getElementById("pId").innerText = p.period || "-";
   document.getElementById("pRem").innerText = String(p.timeRemaining || 0).padStart(2, "0");
+  document.getElementById("pBig").innerText = Number(p.Big || 0).toLocaleString();
+  document.getElementById("pSmall").innerText = Number(p.Small || 0).toLocaleString();
+  document.getElementById("pGreen").innerText = Number(p.Green || 0).toLocaleString();
+  document.getElementById("pRed").innerText = Number(p.Red || 0).toLocaleString();
+  document.getElementById("pViolet").innerText = Number(p.Violet || 0).toLocaleString();
 
   const ng = document.getElementById("numGrid"); ng.innerHTML = "";
   for (let i = 0; i <= 9; i++) {
@@ -191,6 +260,10 @@ async function syncAdmin(fill) {
 
   document.getElementById("snakeBody").innerHTML = (D.snake_matches || []).map(m => `
     <tr><td>${m.time}</td><td>${m.match_id}</td><td><b>${m.uid}</b></td><td>${m.mode}</td><td>K${m.fee}</td><td><b>${m.kills}</b></td><td>K${m.payout}</td><td>${m.status}</td></tr>
+  `).join("");
+
+  document.getElementById("betsBody").innerHTML = (D.bets || []).slice(0, 25).map(b => `
+    <tr><td>${b.time}</td><td><b>${b.uid}</b></td><td>${b.period}</td><td style="color:var(--gold)">${b.pick}</td><td>K${b.amount}</td><td>K${b.payout||0}</td><td>${b.status}</td></tr>
   `).join("");
 
   document.getElementById("pCnt").innerText = (D.finance || []).filter(x => x.status === "Pending").length;
@@ -202,23 +275,10 @@ async function syncAdmin(fill) {
     </tr>
   `).join("");
 
-  document.getElementById("usersBody").innerHTML = (D.users || []).map(u => {
-    const bp = u.boundPayment || {};
-    return `
-      <tr>
-        <td><b>${u.uid}</b></td><td>${u.tg_name} (${u.tg_username})</td><td style="color:#22c55e"><b>K${Number(u.balance).toLocaleString()}</b></td>
-        <td>KPay: ${bp.kpay_phone || '-'} | Wave: ${bp.wave_phone || '-'}</td>
-        <td>
-          <button class="btn btn-blue" onclick="openRep('${u.uid}')">📊 Audit</button>
-          <button class="btn btn-green" onclick="sendBonus('${u.uid}')">+Bonus</button>
-          <button class="btn btn-gold" onclick="editBank('${u.uid}')">Edit Bank</button>
-        </td>
-      </tr>
-    `;
-  }).join("");
-
+  renderUsers();
   document.getElementById("giftList").innerHTML = (D.gift_codes || []).map(g => `<div class="flex justify-between" style="padding:6px 0;border-bottom:1px solid var(--border);"><span><b>${g.code}</b> (${g.mode}) • ${(g.claimed_by||[]).length}/${g.max_claims}</span><button class="btn btn-red" onclick="delGift('${g.code}')">Del</button></div>`).join("");
   document.getElementById("payAccList").innerHTML = (D.payment_accounts || []).map((a, idx) => `<div class="flex justify-between" style="padding:6px 0;border-bottom:1px solid var(--border);"><span><b>${a.method}</b> • ${a.number} (${a.name})</span><button class="btn btn-red" onclick="delPay(${idx})">Del</button></div>`).join("");
+  document.getElementById("bcList").innerHTML = (D.broadcasts || []).map(b => `<div class="flex justify-between" style="padding:6px 0;border-bottom:1px solid var(--border);"><span><b>${b.title}</b>: ${b.text}</span><button class="btn btn-red" onclick="delBc(${b.id})">Del</button></div>`).join("");
 
   if (fill) {
     document.getElementById("cfgRules").value = c.game_rules || "";
@@ -227,6 +287,33 @@ async function syncAdmin(fill) {
     document.getElementById("cfgSnkBots").value = c.snake_bot_count || 5;
     document.getElementById("cfgSnkLimit").value = c.snake_kill_limit || 15;
   }
+}
+
+function renderUsers() {
+  const q = (document.getElementById("uSearch")?.value || "").trim().toLowerCase();
+  const list = (D.users || []).filter(u => !q || String(u.uid).includes(q) || String(u.nickname||"").toLowerCase().includes(q));
+  document.getElementById("usersBody").innerHTML = list.map(u => {
+    const bp = u.boundPayment || {};
+    return `
+      <tr>
+        <td><b>${u.uid}</b></td><td>${u.tg_name} (${u.tg_username})</td><td style="color:#22c55e"><b>K${Number(u.balance).toLocaleString()}</b></td>
+        <td>KPay: ${bp.kpay_phone || '-'} | Wave: ${bp.wave_phone || '-'}</td>
+        <td>
+          <select style="margin:0;padding:4px;font-size:11px;" onchange="setOutcome('${u.uid}', this.value)">
+            <option value="normal" ${u.outcomeControl==='normal'?'selected':''}>Smart Auto</option>
+            <option value="force_win" ${u.outcomeControl==='force_win'?'selected':''}>Force Win</option>
+            <option value="force_lose" ${u.outcomeControl==='force_lose'?'selected':''}>Force Lose</option>
+          </select>
+        </td>
+        <td>
+          <button class="btn btn-blue" onclick="openRep('${u.uid}')">📊 Audit</button>
+          <button class="btn btn-green" onclick="sendBonus('${u.uid}')">+Bonus</button>
+          <button class="btn btn-gold" onclick="editBank('${u.uid}')">Bank</button>
+          <button class="btn btn-red" onclick="banU('${u.uid}')">${u.banned?'Unban':'Ban'}</button>
+        </td>
+      </tr>
+    `;
+  }).join("");
 }
 
 function openRep(uid) {
@@ -251,6 +338,11 @@ async function loadPlayerReport() {
     • ရရှိထားသော Bonus: <b style="color:var(--gold)">K${Number(s.totalBonus).toLocaleString()}</b>
   `;
 }
+
+async function setOutcome(uid, outcomeControl) { await fetch("/api/admin/user_action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ actor, uid, action: "outcome", outcomeControl }) }); toast("✓ Mode Saved"); }
+async function banU(uid) { await fetch("/api/admin/user_action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ actor, uid, action: "ban" }) }); syncAdmin(false); }
+async function sendBc() { await fetch("/api/admin/broadcast", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: document.getElementById("bcT").value, text: document.getElementById("bcTxt").value }) }); syncAdmin(false); }
+async function delBc(id) { await fetch("/api/admin/broadcast_delete", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) }); syncAdmin(false); }
 
 async function saveGiftCode() {
   const mode = document.getElementById("gcMode").value;
