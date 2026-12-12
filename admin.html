@@ -55,17 +55,17 @@
   <div class="container">
     <div class="tabs">
       <div id="t-games" class="tab active" onclick="swTab('games')">🐍 Snake & 🎯 Go Go Control</div>
+      <div id="t-night" class="tab" onclick="swTab('night')">🌙 Nightly Zero-Reset Cashout</div>
       <div id="t-fin" class="tab" onclick="swTab('fin')">💰 Finance (<span id="pCnt">0</span>)</div>
-      <div id="t-users" class="tab" onclick="swTab('users')">👥 Players & Daily/Monthly Audit</div>
+      <div id="t-users" class="tab" onclick="swTab('users')">👥 Players & Audit</div>
       <div id="t-gift" class="tab" onclick="swTab('gift')">🧧 Gift Codes & Bank Accounts</div>
-      <div id="t-bc" class="tab" onclick="swTab('bc')">📣 Broadcasts</div>
-      <div id="t-rules" class="tab" onclick="swTab('rules')">📜 ဂိမ်းစည်းမျဉ်း & Settings</div>
+      <div id="t-rules" class="tab" onclick="swTab('rules')">📜 Rules & Broadcasts</div>
     </div>
 
     <div class="stats-grid">
       <div class="stat-card"><small style="color:var(--muted);">Approved Deposit</small><div style="font-size:18px;font-weight:800;color:#22c55e;margin-top:4px;" id="kpiDep">K0</div></div>
       <div class="stat-card"><small style="color:var(--muted);">Approved Withdraw</small><div style="font-size:18px;font-weight:800;color:#ef4444;margin-top:4px;" id="kpiWd">K0</div></div>
-      <div class="stat-card"><small style="color:var(--muted);">Net House Profit</small><div style="font-size:18px;font-weight:800;color:var(--gold);margin-top:4px;" id="kpiProf">K0</div></div>
+      <div class="stat-card"><small style="color:var(--muted);">Active Player Balances</small><div style="font-size:18px;font-weight:800;color:var(--gold);margin-top:4px;" id="kpiActiveBal">K0</div></div>
       <div class="stat-card"><small style="color:var(--muted);">Total Players</small><div style="font-size:18px;font-weight:800;margin-top:4px;" id="kpiUsr">0</div></div>
     </div>
 
@@ -87,7 +87,7 @@
       </div>
 
       <div class="card">
-        <strong style="color:var(--gold);">🐍 Snake Arena Matches (70% Kill Reward / 30% House • 5 Invincible Bots • >=15 Kills Auto-Lose)</strong>
+        <strong style="color:var(--gold);">🐍 Snake Arena Matches (70% Kill Reward / 30% House • >15 Kills Lose)</strong>
         <div class="table-wrap" style="margin-top:8px;">
           <table>
             <thead><tr><th>Time</th><th>Match ID</th><th>Player ID</th><th>Mode</th><th>Fee</th><th>Kills</th><th>Payout</th><th>Status</th></tr></thead>
@@ -95,22 +95,40 @@
           </table>
         </div>
       </div>
+    </div>
+
+    <!-- TAB 2: NIGHTLY ZERO-RESET CASHOUT PANEL -->
+    <div id="v-night" class="hidden">
+      <div class="card" style="border-color: var(--gold);">
+        <div class="flex justify-between items-center" style="flex-wrap:wrap; gap:10px;">
+          <div>
+            <strong style="color:var(--gold); font-size:16px;">🌙 ညအချိန် Balance အားလုံး ငွေပြန်လွှဲပေးပြီး 0 ပြန်စခြင်း</strong>
+            <p style="font-size:12px; color:var(--muted); margin-top:4px;">ည 11:00 နာရီတွင် အလိုအလျောက် လုပ်ဆောင်ပေးသည့်အပြင် Admin မှ ယခုချက်ချင်း နှိပ်ပြီး အကောင့်အားလုံး၏ Balance အတိုင်း ငွေထုတ်စာရင်းသွင်းကာ 0.00 ပြန်ထားနိုင်ပါသည်။</p>
+          </div>
+          <button class="btn btn-gold" style="padding:12px 18px; font-size:13px;" onclick="triggerNightlyReset()">🌙 Execute Nightly Zero-Reset Now</button>
+        </div>
+
+        <div style="margin-top:14px;">
+          <strong style="color:#22c55e; font-size:13px;">📋 လက်ရှိ Balance ရှိနေသော ကစားသမားများ (လွှဲပေးရန် စာရင်း)</strong>
+          <div class="table-wrap" style="margin-top:6px;">
+            <table>
+              <thead><tr><th>Player ID</th><th>Name</th><th>Bound Bank Account</th><th>Current Balance</th></tr></thead>
+              <tbody id="activeBalanceBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
 
       <div class="card">
-        <strong style="color:var(--gold);">🎲 Live Go Go Bets</strong>
-        <div class="table-wrap" style="margin-top:8px;">
-          <table>
-            <thead><tr><th>Time</th><th>User ID</th><th>Round</th><th>Pick</th><th>Bet</th><th>Payout</th><th>Status</th></tr></thead>
-            <tbody id="betsBody"></tbody>
-          </table>
-        </div>
+        <strong style="color:var(--gold);">📜 ညအချိန် Zero-Reset ငွေပြန်လွှဲပြီးစီးမှု မှတ်တမ်းများ (Batch History)</strong>
+        <div id="nightlyBatchesList" style="margin-top:10px;"></div>
       </div>
     </div>
 
-    <!-- TAB 2: FINANCE -->
+    <!-- TAB 3: FINANCE -->
     <div id="v-fin" class="hidden">
       <div class="card">
-        <strong style="color:var(--gold);">💰 Deposit & Withdraw Requests (Includes 11:00 PM Auto-Cashouts)</strong>
+        <strong style="color:var(--gold);">💰 Deposit & Withdraw Requests</strong>
         <div class="table-wrap" style="margin-top:8px;">
           <table>
             <thead><tr><th>Order</th><th>Type</th><th>User ID</th><th>Method / Info</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead>
@@ -120,7 +138,7 @@
       </div>
     </div>
 
-    <!-- TAB 3: USERS & AUDIT -->
+    <!-- TAB 4: USERS & AUDIT -->
     <div id="v-users" class="hidden">
       <div class="card">
         <div class="flex justify-between items-center" style="margin-bottom:8px;">
@@ -136,7 +154,7 @@
       </div>
     </div>
 
-    <!-- TAB 4: GIFT CODES & BANK -->
+    <!-- TAB 5: GIFT CODES & BANK -->
     <div id="v-gift" class="hidden">
       <div class="card">
         <strong style="color:var(--gold);">🧧 Gift Code ထုတ်လုပ်ရန် (Fixed / Split Total Pool)</strong>
@@ -151,7 +169,7 @@
       </div>
 
       <div class="card">
-        <strong style="color:var(--gold);">🏦 Admin KPay / WavePay Receiver Accounts (ကျပန်းအလှည့်ကျ ပေါ်မည်)</strong>
+        <strong style="color:var(--gold);">🏦 Admin KPay / WavePay Receiver Accounts</strong>
         <div class="flex gap-2" style="margin-top:8px;">
           <select id="newPayM" style="width:140px;"><option value="KBZPAY">KBZPAY</option><option value="WAVEPAY">WAVEPAY</option></select>
           <input id="newPayNum" placeholder="Phone Number" />
@@ -162,18 +180,7 @@
       </div>
     </div>
 
-    <!-- TAB 5: BROADCASTS -->
-    <div id="v-bc" class="hidden">
-      <div class="card">
-        <strong style="color:var(--gold);">📣 Send Announcement / Broadcast</strong>
-        <input id="bcT" placeholder="Title" />
-        <textarea id="bcTxt" rows="3" placeholder="Message"></textarea>
-        <button class="btn btn-blue" onclick="sendBc()">Send Broadcast</button>
-        <div id="bcList" style="margin-top:12px;"></div>
-      </div>
-    </div>
-
-    <!-- TAB 6: RULES & SETTINGS -->
+    <!-- TAB 6: RULES & BROADCASTS -->
     <div id="v-rules" class="hidden">
       <div class="card">
         <strong style="color:var(--gold);">📜 ဂိမ်းစည်းမျဉ်း ပြင်ဆင်ရန်</strong>
@@ -182,10 +189,9 @@
         <textarea id="cfgService" rows="4"></textarea>
         <div class="flex gap-2">
           <div><label style="font-size:11px;">Snake Max Players</label><input id="cfgSnkMax" type="number" /></div>
-          <div><label style="font-size:11px;">Invincible Bot Count</label><input id="cfgSnkBots" type="number" /></div>
-          <div><label style="font-size:11px;">Kill Lose Limit (>=)</label><input id="cfgSnkLimit" type="number" /></div>
+          <div><label style="font-size:11px;">Kill Lose Limit (>)</label><input id="cfgSnkLimit" type="number" /></div>
         </div>
-        <button class="btn btn-gold" onclick="saveRules()">Save Rules & Snake Settings</button>
+        <button class="btn btn-gold" onclick="saveRules()">Save Rules & Settings</button>
       </div>
     </div>
   </div>
@@ -225,7 +231,7 @@ async function doLogin() {
 }
 
 function swTab(t) {
-  ["games", "fin", "users", "gift", "bc", "rules"].forEach(x => {
+  ["games", "night", "fin", "users", "gift", "rules"].forEach(x => {
     document.getElementById("v-" + x).classList.add("hidden");
     document.getElementById("t-" + x).classList.remove("active");
   });
@@ -240,9 +246,10 @@ async function syncAdmin(fill) {
 
   const depT = (D.finance || []).filter(x => x.type === "Deposit" && x.status === "Approved").reduce((s, x) => s + Number(x.amount), 0);
   const wdT = (D.finance || []).filter(x => x.type === "Withdraw" && x.status === "Approved").reduce((s, x) => s + Number(x.amount), 0);
+  const actB = (D.users || []).filter(u => u.uid !== "000001").reduce((s, u) => s + Number(u.balance || 0), 0);
   document.getElementById("kpiDep").innerText = "K" + depT.toLocaleString();
   document.getElementById("kpiWd").innerText = "K" + wdT.toLocaleString();
-  document.getElementById("kpiProf").innerText = "K" + (depT - wdT).toLocaleString();
+  document.getElementById("kpiActiveBal").innerText = "K" + actB.toLocaleString();
   document.getElementById("kpiUsr").innerText = (D.users || []).length;
 
   document.getElementById("pId").innerText = p.period || "-";
@@ -262,9 +269,20 @@ async function syncAdmin(fill) {
     <tr><td>${m.time}</td><td>${m.match_id}</td><td><b>${m.uid}</b></td><td>${m.mode}</td><td>K${m.fee}</td><td><b>${m.kills}</b></td><td>K${m.payout}</td><td>${m.status}</td></tr>
   `).join("");
 
-  document.getElementById("betsBody").innerHTML = (D.bets || []).slice(0, 25).map(b => `
-    <tr><td>${b.time}</td><td><b>${b.uid}</b></td><td>${b.period}</td><td style="color:var(--gold)">${b.pick}</td><td>K${b.amount}</td><td>K${b.payout||0}</td><td>${b.status}</td></tr>
-  `).join("");
+  // Nightly Active Balances & Batch History
+  const positiveUsers = (D.users || []).filter(u => Number(u.balance || 0) > 0 && u.uid !== "000001");
+  document.getElementById("activeBalanceBody").innerHTML = positiveUsers.map(u => {
+    const bp = u.boundPayment || {};
+    const bank = bp.kpay_phone ? `KBZPay: ${bp.kpay_phone} (${bp.kpay_name})` : (bp.wave_phone ? `WavePay: ${bp.wave_phone} (${bp.wave_name})` : 'Unbound');
+    return `<tr><td><b>${u.uid}</b></td><td>${u.nickname || u.tg_name}</td><td>${bank}</td><td style="color:var(--gold)"><b>K${Number(u.balance).toLocaleString()}</b></td></tr>`;
+  }).join("") || '<tr><td colspan="4" style="color:var(--muted)">လက်ရှိ Balance ရှိနေသော ကစားသမား မရှိပါ (အားလုံး 0 ဖြစ်နေပါသည်)</td></tr>';
+
+  document.getElementById("nightlyBatchesList").innerHTML = (D.nightly_batches || []).map(b => `
+    <div style="background:var(--card2); padding:10px; border-radius:10px; margin-bottom:8px;">
+      <div class="flex justify-between"><b style="color:var(--gold)">${b.batch_id}</b><span>${b.time} (${b.actor})</span></div>
+      <div style="font-size:12px; margin-top:4px;">ပြန်လွှဲပေးခဲ့သည့် ကစားသမား: <b>${b.player_count} ဦး</b> • စုစုပေါင်း: <b style="color:#22c55e">K${Number(b.total_amount).toLocaleString()}</b></div>
+    </div>
+  `).join("") || '<div style="font-size:12px;color:var(--muted)">မှတ်တမ်း မရှိသေးပါ</div>';
 
   document.getElementById("pCnt").innerText = (D.finance || []).filter(x => x.status === "Pending").length;
   document.getElementById("finBody").innerHTML = (D.finance || []).slice(0, 40).map(f => `
@@ -278,14 +296,22 @@ async function syncAdmin(fill) {
   renderUsers();
   document.getElementById("giftList").innerHTML = (D.gift_codes || []).map(g => `<div class="flex justify-between" style="padding:6px 0;border-bottom:1px solid var(--border);"><span><b>${g.code}</b> (${g.mode}) • ${(g.claimed_by||[]).length}/${g.max_claims}</span><button class="btn btn-red" onclick="delGift('${g.code}')">Del</button></div>`).join("");
   document.getElementById("payAccList").innerHTML = (D.payment_accounts || []).map((a, idx) => `<div class="flex justify-between" style="padding:6px 0;border-bottom:1px solid var(--border);"><span><b>${a.method}</b> • ${a.number} (${a.name})</span><button class="btn btn-red" onclick="delPay(${idx})">Del</button></div>`).join("");
-  document.getElementById("bcList").innerHTML = (D.broadcasts || []).map(b => `<div class="flex justify-between" style="padding:6px 0;border-bottom:1px solid var(--border);"><span><b>${b.title}</b>: ${b.text}</span><button class="btn btn-red" onclick="delBc(${b.id})">Del</button></div>`).join("");
 
   if (fill) {
     document.getElementById("cfgRules").value = c.game_rules || "";
     document.getElementById("cfgService").value = c.service_text || "";
     document.getElementById("cfgSnkMax").value = c.snake_max_players || 20;
-    document.getElementById("cfgSnkBots").value = c.snake_bot_count || 5;
     document.getElementById("cfgSnkLimit").value = c.snake_kill_limit || 15;
+  }
+}
+
+async function triggerNightlyReset() {
+  if (!confirm("ကစားသမားအားလုံး၏ လက်ကျန်ငွေအတိုင်း ငွေထုတ်စာရင်းသွင်းပြီး Balance အားလုံးကို 0.00 ပြန်ထားမည်မှာ သေချာပါသလား?")) return;
+  const r = await fetch("/api/admin/nightly_reset", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ actor, include_master: false }) });
+  const d = await r.json();
+  if (d.ok) {
+    toast(`🌙 ${d.batch.player_count} ဦးအတွက် K${Number(d.batch.total_amount).toLocaleString()} လွှဲပြီး Balance 0 ပြန်စလိုက်ပါပြီ!`);
+    syncAdmin(false);
   }
 }
 
@@ -341,9 +367,6 @@ async function loadPlayerReport() {
 
 async function setOutcome(uid, outcomeControl) { await fetch("/api/admin/user_action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ actor, uid, action: "outcome", outcomeControl }) }); toast("✓ Mode Saved"); }
 async function banU(uid) { await fetch("/api/admin/user_action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ actor, uid, action: "ban" }) }); syncAdmin(false); }
-async function sendBc() { await fetch("/api/admin/broadcast", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: document.getElementById("bcT").value, text: document.getElementById("bcTxt").value }) }); syncAdmin(false); }
-async function delBc(id) { await fetch("/api/admin/broadcast_delete", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) }); syncAdmin(false); }
-
 async function saveGiftCode() {
   const mode = document.getElementById("gcMode").value;
   const val = Number(document.getElementById("gcAmt").value);
@@ -364,40 +387,5 @@ async function delPay(idx) {
   await fetch("/api/admin/payment_accounts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ actor, accounts: accs }) });
   syncAdmin(false);
 }
-
 async function forceGogo(num) { await fetch("/api/admin/force_result", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ actor, num }) }); toast("🎯 Updated"); syncAdmin(false); }
-async function finAct(id, status) { await fetch("/api/admin/finance_action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ actor, id, status }) }); toast("✓ " + status); syncAdmin(false); }
-async function sendBonus(uid) {
-  const amt = Number(prompt("Bonus Amount (MMK):", "1000"));
-  const note = prompt("Note:", "Admin Bonus");
-  if (!amt) return;
-  await fetch("/api/admin/send_bonus", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ actor, uid, amount: amt, note }) });
-  toast("🎁 Bonus Sent!"); syncAdmin(false);
-}
-async function editBank(uid) {
-  const kp = prompt("KBZPay Phone (blank to clear):");
-  const kn = prompt("KBZPay Name:");
-  const wp = prompt("WavePay Phone:");
-  const wn = prompt("WavePay Name:");
-  await fetch("/api/admin/edit_player_payment", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ actor, uid, kpay_phone: kp||"", kpay_name: kn||"", wave_phone: wp||"", wave_name: wn||"" }) });
-  toast("✓ Bank Updated!"); syncAdmin(false);
-}
-async function saveRules() {
-  await fetch("/api/admin/config", {
-    method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      actor,
-      config: {
-        game_rules: document.getElementById("cfgRules").value,
-        service_text: document.getElementById("cfgService").value,
-        snake_max_players: Number(document.getElementById("cfgSnkMax").value || 20),
-        snake_bot_count: Number(document.getElementById("cfgSnkBots").value || 5),
-        snake_kill_limit: Number(document.getElementById("cfgSnkLimit").value || 15)
-      }
-    })
-  });
-  toast("✓ Rules & Settings Saved!");
-}
-</script>
-</body>
-</html>
+async function finAct(id, status) { await fetch("/api/admin/finance_action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ actor, id, status }) }); toast("✓ "
